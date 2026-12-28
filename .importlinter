@@ -1,0 +1,16 @@
+[importlinter]
+root_package = app
+
+[importlinter:contract:core]
+name = Engines never import business modules
+type = forbidden
+source_modules = app.core
+forbidden_modules = app.modules
+
+[importlinter:contract:models]
+name = Models never import engines or modules
+type = forbidden
+source_modules = app.models
+forbidden_modules =
+    app.core
+    app.modules

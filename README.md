@@ -1,0 +1,88 @@
+# Clayox Backend
+
+Flask REST API for Clayox ERP. Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Start
+
+Needs Python 3.12+ and PostgreSQL 16+, with PostgreSQL running.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+./scripts/setup_local_db.sh
+.venv/bin/flask db upgrade
+.venv/bin/flask create-super-admin
+.venv/bin/python run.py
+```
+
+- Health: http://localhost:5050/api/health/ready
+- API documentation: http://localhost:5050/api/docs
+
+The outbox worker runs as a second process: `.venv/bin/python worker.py`
+
+## First steps
+
+1. Sign in as the Super Admin: `POST /api/auth/login`. Send `"client": "mobile"` to get the
+   refresh token in the reply; the web app gets it as a cookie.
+2. Create a company, then its admin: `POST /api/companies/{id}/admins`. The reply contains a
+   one-time `password_link` to pass on.
+3. Until the web app exists (Phase 9), use the part after `#token=` with
+   `POST /api/auth/reset-password`.
+
+Send `X-Company-Id` to choose the company. People with only one company can leave it out.
+
+Forgot-password emails are written to the worker's log in development. Real email arrives in
+Phase 11; until then, an admin can create a new link with `POST /api/users/{id}/password-link`.
+
+## Test
+
+```bash
+.venv/bin/pytest
+```
+
+Tests use `clayox_test` only, and rebuild it on every run.
+
+## Database changes
+
+```bash
+.venv/bin/flask db migrate -m "add companies"
+.venv/bin/flask db upgrade
+```
+
+Read every generated migration before using it. The app connects as `clayox_app`, which
+cannot change tables. Migrations connect as `clayox_owner`. For an append-only table, add
+the `refuse_history_change()` trigger and revoke `UPDATE, DELETE` from the app role, as in
+the first migration.
+
+## Permissions
+
+A new module declares its permissions in `permissions.py`, imports that file in
+`register_permissions()`, and adds the same rows to the `permissions` table in a migration.
+A new table with `company_id` needs a row-level security policy in its migration, as in
+`0003_authorization`. Tests fail if either is missing.
+
+## API contract
+
+`docs/openapi.json` is the contract for the web and mobile apps. After changing an endpoint:
+
+```bash
+.venv/bin/flask openapi write --format=json docs/openapi.json
+```
+
+A test fails if the file is out of date.
+
+## Production
+
+- Set `APP_ENV=production`. The app refuses to start with missing or unsafe settings.
+- Run `gunicorn run:app` and, separately, `python worker.py`.
+- Back up `STORAGE_DIR` (attachments) together with the database.
+- Redis is required for rate limits (`RATELIMIT_STORAGE_URI`).
+- Set `TRUSTED_PROXIES` to the number of proxies in front, so client IPs are correct.
+- API documentation is turned off.
+
+## Rules
+
+- Models only in `app/models/`. Engines in `app/core/` never import `app/modules/`.
+- Services own the transaction. Engine functions never commit.
+- URLs are `/api/<module>/<feature>`.
+- Success is `{"data": ...}`. Errors are `{"error": {"code", "message", "fields", "correlation_id"}}`.
