@@ -57,6 +57,11 @@ def pan() -> Upper:
     return _official(r"[A-Z]{5}[0-9]{4}[A-Z]", "PAN", 10)
 
 
+def gst_state(**kwargs) -> Text:
+    return Text(max_length=2, validate=validate.Regexp(
+        r"(0[1-9]|[12][0-9]|3[0-8]|97|99)\Z", error="Not a valid GST state code."), **kwargs)
+
+
 def ifsc() -> Upper:
     return _official(r"[A-Z]{4}0[A-Z0-9]{6}", "IFSC", 11, required=True)
 
@@ -65,6 +70,16 @@ def _two_decimals(value) -> None:
     # Not round(): that fails on very large numbers.
     if value.normalize().as_tuple().exponent < -2:
         raise ValidationError("Use at most two decimals.")
+
+
+def quantity(*, least=None, **kwargs) -> fields.Decimal:
+    """Up to three decimals, for units such as tonnes."""
+    def three_decimals(value):
+        if value.normalize().as_tuple().exponent < -3:
+            raise ValidationError("Use at most three decimals.")
+    return fields.Decimal(as_string=True, validate=[
+        validate.Range(least or 0, 10 ** 9, min_inclusive=least is not None), three_decimals,
+    ], **kwargs)
 
 
 def money(**kwargs) -> fields.Decimal:

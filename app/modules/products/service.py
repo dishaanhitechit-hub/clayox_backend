@@ -29,6 +29,13 @@ def require_active(company_id, product_id, field: str = "product_id") -> Product
     return product
 
 
+def require_unit(company_id, unit_id, field: str = "unit_id") -> Unit:
+    unit = repository.list_item(Unit, company_id, unit_id)
+    if unit is None or not unit.is_active:
+        raise ValidationError(fields={field: ["Not an active unit."]})
+    return unit
+
+
 def create_product(tenant: Tenant, data: dict) -> Product:
     if repository.by_code(Product, tenant.company.id, data["code"]):
         raise Conflict("This product code is already used.", code="CODE_IN_USE")

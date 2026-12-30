@@ -1,18 +1,15 @@
 from marshmallow import Schema, ValidationError, fields, post_load, validate, validates_schema
 
-from app.common.fields import Code, Text, Upper, gstin, ifsc, optional_email, pan, phone
+from app.common.fields import Code, Text, Upper, gst_state, gstin, ifsc, optional_email, pan, phone
 from app.common.schemas import PageQuery
-
-STATE_CODE = r"(0[1-9]|[12][0-9]|3[0-8]|97|99)\Z"
 
 
 class SupplierFields(Schema):
     name = Text(max_length=200, required=True)
     gstin = gstin()
     pan = pan()
-    state_code = Text(max_length=2, validate=validate.Regexp(
-        STATE_CODE, error="Not a valid GST state code."), metadata={
-            "description": "Taken from the GSTIN when there is one", "example": "19"})
+    state_code = gst_state(metadata={
+        "description": "Taken from the GSTIN when there is one", "example": "19"})
     address = Text(max_length=1000)
     contact_person = Text(max_length=150)
     email = optional_email()

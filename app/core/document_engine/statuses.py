@@ -50,7 +50,10 @@ EVENT_LABELS = {
     "DOCUMENT_RETURNED": "Returned for correction",
     "DOCUMENT_CANCELLED": "Cancelled",
     "DOCUMENT_FINALIZED": "Finalized",
-    "DOCUMENT_CONVERTED": "Converted",
+    "DOCUMENT_CONVERTED": "Ordered",
+    "CONVERSION_CHANGED": "Ordered quantity changed",
+    "DOCUMENT_ISSUED": "Issued to the supplier",
+    "DOCUMENT_REVISING": "Opened for a change",
     "ATTACHMENT_ADDED": "File added",
     "ATTACHMENT_REMOVED": "File removed",
 }
