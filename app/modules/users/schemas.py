@@ -39,11 +39,23 @@ class UserOutput(Schema):
     )
     job_title = fields.String()
     department_id = fields.UUID()
+    department_name = fields.String(attribute="department.name", dump_default=None)
     reports_to_user_id = fields.UUID(attribute="reports_to.user_id", dump_default=None)
+    reports_to_name = fields.String(attribute="reports_to.user.full_name", dump_default=None)
     is_company_admin = fields.Boolean()
     is_active = fields.Boolean()
     created_at = fields.AwareDateTime()
     row_version = fields.Integer()
+
+
+class ColleagueOutput(Schema):
+    """Just enough to choose the right person."""
+
+    id = fields.UUID(attribute="user.id")
+    full_name = fields.String(attribute="user.full_name")
+    email = fields.String(attribute="user.email")
+    job_title = fields.String()
+    department_name = fields.String(attribute="department.name", dump_default=None)
 
 
 class PasswordLink(Schema):

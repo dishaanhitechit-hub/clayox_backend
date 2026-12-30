@@ -19,6 +19,12 @@ class DocumentProject(Schema):
     name = fields.String()
 
 
+class DocumentTypeOutput(Schema):
+    code = fields.String()
+    label = fields.String()
+    module = fields.String()
+
+
 class DocumentQuery(PageQuery):
     class Meta:
         exclude = ("is_active",)

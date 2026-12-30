@@ -1,5 +1,7 @@
 """The API object: consistent errors for every endpoint, plus OpenAPI output."""
 import logging
+import math
+import time
 
 from flask import g, jsonify
 from flask_smorest import Api
@@ -33,6 +35,38 @@ def error_response(status: int, code: str, message: str, fields=None, headers=No
     return response
 
 
+def flat_fields(messages) -> dict[str, list[str]]:
+    """One shape for every field error: {"email": [...], "items.0.name": [...]}.
+
+    Input checks group messages by where the data came from ("json", "query").
+    Problems with the request as a whole are under "_schema".
+    """
+    result: dict[str, list[str]] = {}
+
+    def add(path: str, value) -> None:
+        if isinstance(value, dict):
+            for key, inner in value.items():
+                add(path if key == "_schema" else f"{path}.{key}".strip("."), inner)
+        else:
+            texts = value if isinstance(value, (list, tuple)) else [value]
+            result.setdefault(path or "_schema", []).extend(str(text) for text in texts)
+
+    for group in messages.values():
+        add("", group)
+    return result
+
+
+def too_many_requests() -> str:
+    from app.extensions import limiter
+
+    limit = limiter.current_limit
+    # reset_at is rounded up to a whole second, hence the 1.
+    minutes = math.ceil((limit.reset_at - time.time() - 1) / 60) if limit else 0
+    if minutes < 1:
+        return "Too many attempts. Wait a little and try again."
+    return f"Too many attempts. Try again in {minutes} minute{'s' if minutes > 1 else ''}."
+
+
 class ClayoxApi(Api):
     ERROR_SCHEMA = ErrorResponse
 
@@ -49,8 +83,10 @@ class ClayoxApi(Api):
         if error.code is None or error.code < 400:
             return error
         data = getattr(error, "data", None) or {}
-        fields = data.get("messages")
+        fields = flat_fields(data["messages"]) if data.get("messages") else None
         message = "Some fields are not valid." if fields else error.description
+        if error.code == 429:
+            message = too_many_requests()
         headers = dict(data.get("headers") or {})
         # Keep headers such as Allow (405) and Retry-After (429).
         headers |= {k: v for k, v in error.get_headers() if k != "Content-Type"}
@@ -68,7 +104,7 @@ class ClayoxApi(Api):
         constraint = getattr(diagnostics, "constraint_name", None)
         log.warning("database constraint refused a change", extra={"constraint": constraint})
         return error_response(
-            409, "CONFLICT", "This conflicts with existing data, so it was not saved."
+            409, "DATA_CONFLICT", "This conflicts with existing data, so it was not saved."
         )
 
     @staticmethod

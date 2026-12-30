@@ -53,10 +53,32 @@ def members(project_id) -> list[CompanyMembership]:
         select(CompanyMembership).join(CompanyMembership.user)
         .join(ProjectMembership, ProjectMembership.membership_id == CompanyMembership.id)
         .options(contains_eager(CompanyMembership.user),
-                 joinedload(CompanyMembership.reports_to))
+                 joinedload(CompanyMembership.department),
+                 joinedload(CompanyMembership.reports_to).joinedload(CompanyMembership.user))
         .where(ProjectMembership.project_id == project_id)
         .order_by(User.full_name, CompanyMembership.id)
     ).all()
+
+
+def available_members(project: Project, query: dict):
+    """Active people of the company who are not in the project yet."""
+    statement = (
+        select(CompanyMembership).join(CompanyMembership.user)
+        .options(contains_eager(CompanyMembership.user),
+                 joinedload(CompanyMembership.department))
+        .where(CompanyMembership.company_id == project.company_id,
+               CompanyMembership.is_active, User.is_active,
+               CompanyMembership.id.not_in(
+                   select(ProjectMembership.membership_id)
+                   .where(ProjectMembership.project_id == project.id)))
+        .order_by(User.full_name, CompanyMembership.id)
+    )
+    if query["q"]:
+        statement = statement.where(or_(
+            User.full_name.icontains(query["q"], autoescape=True),
+            User.email.icontains(query["q"], autoescape=True),
+        ))
+    return statement
 
 
 def delete_roles(project_id, membership_id) -> None:

@@ -9,6 +9,8 @@ from sqlalchemy import create_engine, delete, make_url
 
 load_dotenv()
 os.environ["APP_ENV"] = "testing"
+# Tests reset the counters, so they must not use the running app's Redis.
+os.environ["RATELIMIT_STORAGE_URI"] = "memory://"
 _storage = tempfile.TemporaryDirectory(prefix="clayox-test-")
 os.environ["STORAGE_DIR"] = _storage.name
 

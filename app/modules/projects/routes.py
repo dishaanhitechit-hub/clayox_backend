@@ -7,9 +7,9 @@ from app.core.authorization import require_permission
 from app.core.tenant_management.context import require_company
 from app.modules.projects import service
 from app.modules.projects.schemas import (
-    MemberInput, ProjectCreate, ProjectOutput, ProjectUpdate,
+    AvailableMemberQuery, MemberInput, ProjectCreate, ProjectOutput, ProjectUpdate,
 )
-from app.modules.users.schemas import UserOutput
+from app.modules.users.schemas import ColleagueOutput, UserOutput
 
 blp = Blueprint("projects", __name__, url_prefix="/api/projects",
                 description="Projects of the selected company")
@@ -69,6 +69,15 @@ def deactivate(project_id):
 @blp.response(200, data_of(UserOutput, many=True))
 def list_members(project_id):
     return {"data": service.list_members(g.tenant, project_id)}
+
+
+@blp.get("/<uuid:project_id>/available-members")
+@require_permission("projects", "configure")
+@blp.arguments(AvailableMemberQuery, location="query")
+@blp.response(200, page_of(ColleagueOutput))
+def list_available_members(query, project_id):
+    """People who can still be added. Does not need the right to see all users."""
+    return service.list_available_members(g.tenant, project_id, query)
 
 
 @blp.post("/<uuid:project_id>/members")

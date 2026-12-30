@@ -11,7 +11,7 @@ from app.models.user_session import UserSession
 
 IDLE_LIFETIME = timedelta(days=30)
 MAX_LIFETIME = timedelta(days=90)
-# A second tab, or a lost reply on mobile data, may send the last token again.
+# A second tab may send the last token again.
 REUSE_GRACE = timedelta(seconds=10)
 
 
@@ -47,8 +47,26 @@ def rotate(session: UserSession, generation: int) -> bool:
         session.refreshed_at = now
         session.expires_at = min(now + IDLE_LIFETIME, session.created_at + MAX_LIFETIME)
         return True
-    return (generation == session.generation - 1
-            and now - session.refreshed_at <= REUSE_GRACE)
+    if generation != session.generation - 1:
+        return False
+    # The reply with the new token may never have arrived. Until the device uses
+    # what it was sent, the previous token still works.
+    return (session.confirmed_generation < session.generation
+            or now - session.refreshed_at <= REUSE_GRACE)
+
+
+def confirm(session: UserSession, generation: int) -> bool:
+    """The device used an access token, so it also has the refresh token sent with it.
+
+    Returns True when this was new, and saved. Usually once per 15 minutes.
+    """
+    if not session.confirmed_generation < generation <= session.generation:
+        return False
+    db.session.execute(update(UserSession).where(
+        UserSession.id == session.id, UserSession.confirmed_generation < generation
+    ).values(confirmed_generation=generation).execution_options(synchronize_session=False))
+    db.session.commit()
+    return True
 
 
 def revoke(session: UserSession, reason: str) -> None:

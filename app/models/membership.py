@@ -39,6 +39,10 @@ class CompanyMembership(UUIDPrimaryKey, Timestamps, Versioned, db.Model):
 
     user: Mapped[User] = relationship()
     company: Mapped[Company] = relationship()
+    department: Mapped["Department | None"] = relationship(  # noqa: F821
+        primaryjoin="CompanyMembership.department_id == Department.id",
+        foreign_keys=[department_id],
+    )
     reports_to: Mapped["CompanyMembership | None"] = relationship(
         primaryjoin="CompanyMembership.reports_to_id == remote(CompanyMembership.id)",
         foreign_keys=[reports_to_id],

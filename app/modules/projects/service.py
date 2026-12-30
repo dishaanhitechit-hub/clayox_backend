@@ -68,6 +68,11 @@ def list_members(tenant: Tenant, project_id) -> list[CompanyMembership]:
     return repository.members(_permitted_project(tenant, project_id, "configure").id)
 
 
+def list_available_members(tenant: Tenant, project_id, query: dict) -> dict:
+    project = _permitted_project(tenant, project_id, "configure")
+    return paginate(repository.available_members(project, query), query)
+
+
 def add_member(tenant: Tenant, project_id, user_id) -> CompanyMembership:
     project = _permitted_project(tenant, project_id, "configure")
     member = find_member(tenant.company.id, user_id)

@@ -1,6 +1,6 @@
 # Clayox ERP: Architecture
 
-Status: **approved on 2026-12-27**, with the default answers in Section 18. Phases 2 to 5 are complete.
+Status: **approved on 2026-12-27**, with the default answers in Section 18. Phases 2 to 6 are complete.
 Scope: multi-company ERP. First domain is Procurement (Requisition → Approval → Purchase Order).
 
 Contents: [1 Decisions](#1-key-decisions) · [2 Directories](#2-three-independent-directories) · [3 Backend modules](#3-backend-module-architecture) · [4 API map](#4-api-ownership-and-endpoints) · [5 ER diagram](#5-database-er-diagram) · [6 Document Engine](#6-document-engine) · [7 Approval Engine](#7-approval-engine) · [8 RBAC](#8-rbac) · [9 Isolation](#9-company-and-project-isolation) · [10 Requisition to PO](#10-requisition-to-po) · [11 Full lifecycle example](#11-full-lifecycle-example) · [12 Adding a module](#12-adding-a-future-module) · [13 Web](#13-web-architecture) · [14 Mobile](#14-mobile-architecture) · [15 Notifications](#15-notifications-and-outbox) · [16 Security](#16-security) · [17 Roadmap](#17-roadmap) · [18 Agreed answers](#18-agreed-answers)
@@ -22,7 +22,7 @@ Contents: [1 Decisions](#1-key-decisions) · [2 Directories](#2-three-independen
 | D9 | The server returns `available_actions` with each document. | Web and mobile show the right buttons without holding any business rules. |
 | D10 | Money is `NUMERIC`, sent as a string in JSON, and calculated only in the backend. | Avoids floating point errors. |
 
-**Backend stack:** Flask, flask-smorest (validation + OpenAPI), SQLAlchemy 2, Alembic, PostgreSQL, pytest. Redis is needed only in production, for rate limits shared between server processes.
+**Backend stack:** Flask, flask-smorest (validation + OpenAPI), SQLAlchemy 2, Alembic, PostgreSQL, pytest. Redis is needed only in production, for rate limits shared between server processes. If it stops, the API keeps working and each process counts by itself.
 
 ```mermaid
 flowchart TB
@@ -174,8 +174,8 @@ sequenceDiagram
   R->>DB: BEGIN
   R->>D: lock(document, row_version)
   R->>R: check items, CC code, totals
-  R->>D: transition(SUBMITTED)
-  R->>A: start(document)
+  R->>A: submit(document, row_version)
+  A->>D: transition(SUBMITTED)
   A->>A: select workflow, resolve approvers
   A->>DB: instance, levels, tasks
   A->>D: transition(PENDING_APPROVAL)
@@ -184,7 +184,7 @@ sequenceDiagram
   R-->>U: document + available_actions
 ```
 
-The requisition module never sees levels or approvers. It says "start" and later receives `on_approved`, `on_rejected` or `on_returned`.
+The requisition module never sees levels or approvers. It says "submit" and later receives `on_approved`, `on_rejected` or `on_returned`.
 
 ---
 
@@ -197,7 +197,7 @@ Pattern: `/api/<module>/<feature>`. Multi-word names use hyphens.
 | `/api/auth` | auth | `POST login, refresh, logout, logout-all, forgot-password, reset-password, change-password` · `GET me, sessions` · `DELETE sessions/{id}` |
 | `/api/users` | users | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/activate, deactivate, password-link` · `POST /{id}/lock, unlock` (Super Admin) · `GET, PUT /{id}/assignments` |
 | `/api/companies` | companies | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/activate, deactivate` · `GET, POST /{id}/admins` · `DELETE /{id}/admins/{user_id}` · `GET, PUT /{id}/settings` |
-| `/api/projects` | projects | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/activate, deactivate` · `GET, POST /{id}/members` · `DELETE /{id}/members/{user_id}` |
+| `/api/projects` | projects | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/activate, deactivate` · `GET, POST /{id}/members` · `DELETE /{id}/members/{user_id}` · `GET /{id}/available-members` |
 | `/api/departments` | departments | `GET, POST /` · `GET, PUT /{id}` |
 | `/api/roles` | roles_permissions | `GET, POST /` · `GET, PUT, DELETE /{id}` · `PUT /{id}/permissions` |
 | `/api/permissions` | roles_permissions | `GET /` · `GET /mine` |
@@ -206,7 +206,7 @@ Pattern: `/api/<module>/<feature>`. Multi-word names use hyphens.
 | `/api/requisitions` | requisitions | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/save, submit, resubmit, cancel` · `GET /{id}/convertible-items` |
 | `/api/purchase-orders` | purchase_orders | `GET, POST /` · `GET, PUT /{id}` · `POST /from-requisition` · `POST /{id}/submit, resubmit, revise, issue, cancel` |
 | `/api/procurement` | procurement | `GET dashboard, traceability/{document_id}` |
-| `/api/documents` | Document Engine | `GET /` · `GET /{id}` · `GET /{id}/history, revisions, revisions/{no}, events` · `GET, POST /{id}/attachments` · `GET, DELETE /{id}/attachments/{attachment_id}` |
+| `/api/documents` | Document Engine | `GET /, types` · `GET /{id}` · `GET /{id}/history, revisions, revisions/{no}, events` · `GET, POST /{id}/attachments` · `GET, DELETE /{id}/attachments/{attachment_id}` |
 | `/api/approvals` | Approval Engine | see below |
 | `/api/notifications` | notifications | `GET /` · `GET unread-count` · `POST /{id}/read, read-all` · `GET, PUT preferences` |
 | `/api/reports` | reports | `GET requisitions, purchase-orders, approval-ageing, audit-logs` |
@@ -222,19 +222,26 @@ POST  /api/approvals/tasks/{id}/approve | reject | return | clarification
 POST  /api/approvals/tasks/{id}/clarification-reply | delegate | reassign
 GET   /api/approvals/workflows          POST /api/approvals/workflows
 GET   /api/approvals/workflows/{id}     PUT  /api/approvals/workflows/{id}
+DELETE /api/approvals/workflows/{id}              # drafts only
 POST  /api/approvals/workflows/{id}/activate | deactivate | preview
+GET   /api/approvals/instances?status=            # CONFIG_ERROR: nobody can approve
 POST  /api/approvals/instances/{id}/retry         # after fixing a configuration error
 GET   /api/approvals/delegations        POST /api/approvals/delegations
+DELETE /api/approvals/delegations/{id}            # end it early
 ```
 
 `preview` lets an admin enter a project and amount and see exactly who would approve, before activating.
 
+Task routes need no `X-Company-Id`: the company comes from the task, because the inbox covers all of a person's companies. `tasks?document_id=` gives the buttons for a document page.
+
 **Contract rules for all modules**
 
 - Success: `{"data": ..., "meta": {"page", "page_size", "total"}}`. Error: `{"error": {"code", "message", "fields", "correlation_id"}}`.
+- `fields` always has one shape: `{"email": ["..."], "items.0.quantity": ["..."]}`.
+- The code `CONFLICT` only means "someone else changed this first, reload". Every other conflict has its own code.
 - `PUT /{id}` and `POST /{id}/save` run the same service method, so there is one save path.
 - Saves send the `row_version` they loaded. If someone else saved first, the answer is `409`.
-- Submit, approve, convert and similar actions accept an `Idempotency-Key`, so a double tap runs once.
+- A double tap runs once. Approval decisions can simply be sent again: the same person's same decision gets the same answer. Submitting twice is stopped by `row_version`. Converting to a PO will accept an `Idempotency-Key` (Phase 8).
 - `status`, `total`, `company_id` and `created_by` in a request body are refused with `422`.
 - Lists are paged and filtered in SQL.
 
@@ -363,6 +370,7 @@ erDiagram
   APPROVAL_DELEGATIONS |o--o{ APPROVAL_TASKS : creates
   APPROVAL_WORKFLOWS {
     uuid id PK
+    uuid family_id
     string doc_type
     uuid company_id FK
     uuid project_id FK
@@ -384,13 +392,14 @@ erDiagram
     string completion "ALL ANY MIN_N"
     int min_approvals
     bool remarks_required
+    bool allow_delegation
     int sla_hours
   }
   APPROVAL_LEVEL_ASSIGNEES {
     uuid id PK
     string resolver_type
     uuid role_id FK
-    uuid user_id FK
+    uuid membership_id FK
     string holder_rule "ANY EVERY"
   }
   APPROVAL_INSTANCES {
@@ -401,11 +410,13 @@ erDiagram
     jsonb workflow_snapshot
     string status
     int current_level
+    jsonb problems
   }
   APPROVAL_TASKS {
     uuid id PK
     uuid assignee_id FK
     uuid on_behalf_of_id FK
+    intarray units
     string status
     timestamp due_at
     timestamp acted_at
@@ -512,6 +523,8 @@ documents.save(tenant, document, row_version, apply)      # new revision + diff 
 documents.transition(tenant, document, status, remarks=)  # the ONLY way to change status
 documents.record_event(tenant, document, event_type, details=)
 documents.available_actions(tenant, document)
+
+approvals.submit(tenant, document, row_version)           # SUBMITTED, then finds the approvers
 ```
 
 `build` and `apply` are the module's own functions that write its rows, such as items. None of these commit. The calling service owns one transaction, so a failure anywhere undoes everything.
@@ -587,7 +600,9 @@ Workflow   (document type + company + optional project / department + dates)
 - **Sequential** = several levels. **Parallel** = several slots in one level.
 - One role can have several holders. If two people are Finance Managers, a slot is filled by **any one** of them by default, or by **every** holder if configured.
 - Activation is refused if amount bands overlap, leave a gap, or do not cover all amounts.
-- Editing an active workflow creates a new version. Running approvals continue on their frozen copy.
+- Editing an active workflow creates a draft of the next version. The current one works until the draft is activated. If the new version starts on a later date, the current one ends the day before.
+- Running approvals continue on their frozen copy.
+- With `MIN_N`, one person counts once, even if they fit several slots. With `ALL`, one decision covers every slot the person fills.
 
 ### 7.2 Choosing the workflow
 
@@ -609,15 +624,21 @@ Two equally specific active workflows cannot exist, because activation blocks it
 
 Then, for each person found:
 
-1. Remove inactive users and anyone without project access or the `approve` permission.
-2. Remove the requester (nobody approves their own document, see Section 18).
-3. If they have an active delegation, give the task to the delegate and record "on behalf of".
+1. Remove inactive users and anyone without the `view` and `approve` permissions in this project.
+2. Remove the requester: both the person who created the document and the one who submitted it (see Section 18).
+3. If they have an active delegation, give the task to the delegate and record "on behalf of". The approver keeps it if the delegate may not approve this document, or is already an approver at this level.
+
+Delegations apply to levels that start while they are active. People can only set up their own.
 
 Approvers are resolved when a level **starts**, so a changed Project Manager is picked up. All levels are also checked at submission, to find setup problems early.
 
 ### 7.4 No approver found
 
 The instance becomes `CONFIG_ERROR`, the document does not move forward, and Company Admins are notified with the exact level and reason. After fixing the setup they press Retry. **A level is never skipped.**
+
+If this happens after the approval has begun, the approvals already given are kept. The admin can then also name a person for the empty place, with a reason. That person must have the right to approve and must not be the requester.
+
+The notification itself arrives with Phase 11. Until then, `GET /api/approvals/instances?status=CONFIG_ERROR` lists these documents.
 
 ### 7.5 One approval, step by step
 
@@ -644,9 +665,11 @@ sequenceDiagram
   A->>DB: outbox rows, COMMIT
 ```
 
-**Checks before any decision:** task is pending · caller is its assignee · caller still has permission and access to this company and project · level is the current one · document is waiting for approval · the `revision_no` the approver saw is the current one.
+**Checks before any decision:** task is pending · caller is its assignee · caller is not the requester · caller still has permission and access to this company and project · level is the current one · document is waiting for approval · the `revision_no` the approver saw is the current one.
 
-Locks are always taken in the same order (document → instance → task). If two approvers click together, the second waits, then sees the new state and gets a clear `409`. There is no double approval.
+Locks are always taken in the same order (document → instance → task). If two approvers click together, the second waits, then sees the new state and gets a clear `409`. There is no double approval. If the module's own hook fails, the decision is not saved either.
+
+However a document is cancelled, its open approval closes in the same transaction.
 
 ### 7.6 Decisions
 
@@ -655,8 +678,8 @@ Locks are always taken in the same order (document → instance → task). If tw
 | Approve | Fills the slot; may complete the level | If configured |
 | Reject | Approval stops, document `REJECTED`, final | Required |
 | Return | Approval closes, document `RETURNED` and editable | Required |
-| Request clarification | Task waits for the requester's reply; document stays locked | Required |
-| Delegate | Moves the task, if the level allows it | Required |
+| Request clarification | Task waits for the requester's reply; document stays locked. The approver can still reject or return. | Required |
+| Delegate | Moves the task to someone who is not yet an approver at this level, if the level allows it | Required |
 | Reassign | Admin only, e.g. for someone who left | Required |
 
 ### 7.7 After a return
@@ -665,6 +688,8 @@ Resubmitting always starts a **new cycle** and selects the workflow again, becau
 
 - **Significant change** (quantity, price, tax, product, supplier, CC code; declared by each document type): all earlier approvals are void and approval starts from Level 1.
 - **Minor change** (such as remarks): follows the workflow's policy. `RESTART` is the default. `CARRY_FORWARD` keeps completed levels and records that they were carried forward.
+
+Approval also starts from Level 1 if a file was added or removed, the amount or department changed, or the workflow was replaced. A type that declares no significant fields treats every change as significant.
 
 Escalation: tasks have `due_at` from the start. The worker can later send reminders or escalate without a table change.
 
@@ -687,6 +712,7 @@ User → Company membership → Role assignment (whole company, or one project) 
 | | Super Admin | Company Admin | User |
 |---|---|---|---|
 | Companies, Company Admins | Yes | No | No |
+| Running approvals (see, retry, reassign) | Yes | Yes, own company, without title and amount unless they may read the document | By permission |
 | Projects | Yes | Settings and members | No |
 | Users | Yes, all companies | Yes, own company | By permission |
 | Roles, master data, workflows | View | Yes, own company | By permission |
@@ -792,14 +818,14 @@ document_registry.register(DocumentType(
     number_prefix="EXP",
     snapshot=build_snapshot,                 # data stored in each revision
     amount=get_total,                        # used to choose the approval band
-    significant_fields={"items.amount", "cost_centre_id"},
+    significant_fields=frozenset({"items.amount", "cost_centre_id"}),
     masked_fields=frozenset({"bank_account"}),
     extra_transitions={"APPROVED": {"PAID"}},
     hooks=Hooks(on_approved=mark_ready_for_payment),
 ))
 ```
 
-`significant_fields` and `hooks` arrive with the Approval Engine (Phase 6).
+A hook is called as `hook(tenant, document)`, in the same transaction as the decision.
 
 4. The Company Admin creates its approval workflow in the UI.
 
@@ -845,7 +871,7 @@ WhatsApp uses Meta's official Cloud API and is off by default. Its webhook check
 
 | Risk | Control |
 |---|---|
-| Stolen password or token | Argon2id hashes. 15-minute access token. Refresh token changes on each use, and reuse of an old one closes the session. |
+| Stolen password or token | Argon2id hashes. 15-minute access token. Refresh token changes on each use. The previous one works only until the device has used the new one, so a lost reply does not sign anyone out. After that, using an old one closes the session. |
 | User disabled or role changed | Session, user status and permissions are read on every request, so changes apply at once. |
 | Password guessing | Rate limits per account and per IP on login and reset. |
 | Guessing document IDs (IDOR) | Scope check on every record, UUIDs, row-level security. |

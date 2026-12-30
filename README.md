@@ -4,7 +4,13 @@ Flask REST API for Clayox ERP. Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.
 
 ## Start
 
-Needs Python 3.12+ and PostgreSQL 16+, with PostgreSQL running.
+Needs Python 3.12+ and PostgreSQL 16+, with PostgreSQL running. On a Mac:
+`brew install postgresql@16 redis`, then `brew services start postgresql@16` and
+`brew services start redis`.
+
+Redis counts requests for the rate limits. It is required in production and optional in
+development. If it stops, the API keeps working and each server process counts by itself.
+To use it, set `RATELIMIT_STORAGE_URI=redis://localhost:6379/0` in `.env`.
 
 ```bash
 python3 -m venv .venv
@@ -26,13 +32,25 @@ The outbox worker runs as a second process: `.venv/bin/python worker.py`
    refresh token in the reply; the web app gets it as a cookie.
 2. Create a company, then its admin: `POST /api/companies/{id}/admins`. The reply contains a
    one-time `password_link` to pass on.
-3. Until the web app exists (Phase 9), use the part after `#token=` with
+3. The link opens the web app. Without it, use the part after `#token=` with
    `POST /api/auth/reset-password`.
 
 Send `X-Company-Id` to choose the company. People with only one company can leave it out.
 
 Forgot-password emails are written to the worker's log in development. Real email arrives in
 Phase 11; until then, an admin can create a new link with `POST /api/users/{id}/password-link`.
+
+## Setting up approvals
+
+A Company Admin does this once for each document type (`GET /api/documents/types`):
+
+1. `POST /api/approvals/workflows` creates a draft with amount bands, levels and approvers.
+2. `POST /api/approvals/workflows/{id}/preview` shows who would approve an example document.
+3. `POST /api/approvals/workflows/{id}/activate` puts it into use.
+
+Approvers need a role with the document's `view` and `approve` permissions. If nobody can
+approve, the document waits and appears in `GET /api/approvals/instances?status=CONFIG_ERROR`.
+Business document types arrive with Phase 8, so the list of types is empty until then.
 
 ## Test
 

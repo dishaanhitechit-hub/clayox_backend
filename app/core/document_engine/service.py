@@ -121,6 +121,8 @@ def transition(tenant: Tenant, document: Document, status: str, *, remarks: str 
         "actor_id": str(tenant.user.id),
     }, company_id=document.company_id)
     db.session.flush()
+    for listener in registry.status_listeners():
+        listener(tenant, document)
     return document
 
 
@@ -155,7 +157,27 @@ def available_actions(tenant: Tenant, document: Document) -> list[str]:
     return actions + kind.extra_actions(tenant, document)
 
 
+def changed_significantly(document: Document, since_revision: int, since: datetime) -> bool:
+    """Did anything the approvers decided about change after that revision?
+
+    Files count too: they are part of what was approved.
+    """
+    if repository.files_changed(document.id, since):
+        return True
+    if document.current_revision == since_revision:
+        return False
+    fields = registry.get(document.doc_type).significant_fields
+    changes = snapshots.diff(repository.revision(document.id, since_revision).snapshot,
+                             repository.revision(document.id, document.current_revision).snapshot)
+    return any(snapshots.touches(change["path"], fields) for change in changes)
+
+
 # ---- for the engine's own routes
+
+def list_types() -> list[registry.DocumentType]:
+    return sorted(registry.all_types(), key=lambda kind: kind.label)
+
+
 
 def list_documents(tenant: Tenant, query: dict) -> dict:
     return paginate(repository.search(tenant, query), query)

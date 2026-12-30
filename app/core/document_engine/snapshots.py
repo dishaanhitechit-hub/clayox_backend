@@ -1,6 +1,7 @@
 """Turns document content into JSON, and finds what changed between two saves."""
 import hashlib
 import hmac
+import re
 from datetime import date
 from decimal import Decimal
 from uuid import UUID
@@ -58,6 +59,16 @@ def diff(before, after, path: str = "") -> list[dict]:
             changes = [{"path": path, "before": list(old), "after": list(new)}]  # new order
         return changes
     return [{"path": path, "before": before, "after": after}]
+
+
+def touches(path: str, fields: frozenset[str]) -> bool:
+    """Is this change about one of the fields? Row numbers do not matter, and a
+    whole row added or removed touches every field in it."""
+    if not fields:
+        return True
+    path = re.sub(r"\[\d+\]", "", path)
+    return any(path == field or path.startswith(f"{field}.") or field.startswith(f"{path}.")
+               for field in fields)
 
 
 def _have_ids(rows: list) -> bool:

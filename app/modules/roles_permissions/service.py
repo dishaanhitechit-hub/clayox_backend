@@ -90,6 +90,9 @@ def delete_role(tenant: Tenant, role_id) -> None:
     if repository.is_assigned(role.id):
         raise Conflict("People still have this role. Remove it from them first.",
                        code="ROLE_IN_USE")
+    if repository.is_in_a_workflow(role.id):
+        raise Conflict("This role is part of an approval workflow, so it is kept.",
+                       code="ROLE_IN_USE")
     _audit("role.deleted", role, before=_state(role))
     db.session.delete(role)
     db.session.commit()

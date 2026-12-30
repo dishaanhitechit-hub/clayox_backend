@@ -19,6 +19,8 @@ class UserSession(UUIDPrimaryKey, Timestamps, db.Model):
     client: Mapped[str] = mapped_column(String(10))
     # Goes up each time the refresh token is exchanged. Old numbers mean reuse.
     generation: Mapped[int] = mapped_column(default=1)
+    # The newest number the device has shown it received.
+    confirmed_generation: Mapped[int] = mapped_column(server_default="0", default=0)
     refreshed_at: Mapped[datetime]
     expires_at: Mapped[datetime]
     revoked_at: Mapped[datetime | None]

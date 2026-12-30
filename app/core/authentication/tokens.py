@@ -12,7 +12,8 @@ ISSUER = "clayox"
 
 
 def access_token(session) -> str:
-    return _encode(session, "access", datetime.now(UTC) + ACCESS_LIFETIME)
+    return _encode(session, "access", datetime.now(UTC) + ACCESS_LIFETIME,
+                   gen=session.generation)
 
 
 def refresh_token(session) -> str:

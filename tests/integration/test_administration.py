@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models.audit_log import AuditLog
-from tests.helpers import Caller, add_user, company, set_password, unique
+from tests.helpers import Caller, add_user, company, give_roles, set_password, unique
 
 
 def user_body(row, **changes):
@@ -126,6 +126,33 @@ def test_project_members_see_only_their_projects(app, root):
     firm.admin.ok("DELETE", f"{path}/members/{firm.user.id}")
     assert firm.user("GET", path).status_code == 404
     assert firm.admin("DELETE", f"{path}/members/{firm.user.id}").status_code == 404
+
+
+def test_project_manager_can_find_people_without_seeing_all_users(app, root):
+    firm = company(app, root)
+    manager, engineer, gone = (add_user(app, firm.admin, full_name=name)
+                               for name in ("Mina Manager", "Emil Engineer", "Gone Person"))
+    department = firm.admin.ok("POST", "departments", {"name": "Site"})
+    row = firm.admin.ok("GET", f"users/{engineer.id}")
+    row = firm.admin.ok("PUT", f"users/{engineer.id}", {
+        "full_name": "Emil Engineer", "job_title": "Engineer", "row_version": row["row_version"],
+        "department_id": department["id"], "reports_to_user_id": manager.id})
+    assert (row["department_name"], row["reports_to_name"]) == ("Site", "Mina Manager")
+    firm.admin.ok("POST", f"users/{gone.id}/deactivate")
+    members = f"projects/{firm.project['id']}/members"
+    firm.admin.ok("POST", members, {"user_id": manager.id})
+    give_roles(firm.admin, manager.id, (["projects.configure"], firm.project["id"]))
+
+    path = f"projects/{firm.project['id']}/available-members"
+    assert manager("GET", "users").status_code == 403
+    found = manager.ok("GET", f"{path}?q=emil")
+    assert found == [{"id": engineer.id, "full_name": "Emil Engineer", "email": engineer.email,
+                      "job_title": "Engineer", "department_name": "Site"}]
+    everyone = {person["id"] for person in manager.ok("GET", path)}
+    assert everyone == {engineer.id, firm.user.id, firm.admin.id}  # not gone, not the manager
+    manager.ok("POST", members, {"user_id": engineer.id})
+    assert manager.ok("GET", f"{path}?q=emil") == []
+    assert engineer("GET", path).status_code == 403
 
 
 def test_project_code_cannot_change_and_dates_must_fit(acme):

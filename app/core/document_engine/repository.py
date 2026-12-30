@@ -1,4 +1,4 @@
-from sqlalchemy import and_, false, func, or_, select
+from sqlalchemy import and_, exists, false, func, or_, select
 from sqlalchemy.orm import joinedload
 
 from app.core.authorization import allowed_project_ids, allows_company_wide
@@ -94,6 +94,13 @@ def attachments(document_id) -> list[Attachment]:
 
 def attachment(document_id, attachment_id) -> Attachment | None:
     return db.session.scalar(_attachments(document_id).where(Attachment.id == attachment_id))
+
+
+def files_changed(document_id, since) -> bool:
+    return db.session.scalar(select(exists().where(
+        Attachment.document_id == document_id,
+        or_(Attachment.created_at > since, Attachment.removed_at > since),
+    )))
 
 
 def attachment_count(document_id) -> int:

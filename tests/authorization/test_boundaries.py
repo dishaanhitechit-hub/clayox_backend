@@ -27,7 +27,12 @@ EVERY_MEMBER = {
     "documents.list_documents", "documents.get_document", "documents.history",
     "documents.events", "documents.revisions", "documents.revision",
     "documents.attachments", "documents.add_attachment",
-    "documents.download_attachment", "documents.remove_attachment",
+    "documents.download_attachment", "documents.remove_attachment", "documents.list_types",
+    # Only one's own tasks and delegations; 404 for all others.
+    "approvals.inbox", "approvals.list_tasks", "approvals.get_task", "approvals.approve",
+    "approvals.reject", "approvals.return_document", "approvals.ask", "approvals.reply",
+    "approvals.delegate", "approvals.history", "approvals.list_delegations",
+    "approvals.create_delegation", "approvals.end_delegation",
 }
 
 

@@ -76,9 +76,42 @@ def test_web_keeps_refresh_token_in_a_protected_cookie(app, user):
     assert web("GET", "auth/me").status_code == 401
 
 
+def me(client, tokens):
+    return client.get("/api/auth/me", headers={
+        "Authorization": f"Bearer {tokens['access_token']}"}).status_code
+
+
+@pytest.mark.parametrize("client_kind", ["mobile", "web"])
+def test_lost_refresh_reply_does_not_sign_out(app, user, client_kind):
+    """The phone lost its connection before the new token arrived."""
+    device = Caller(app, user.email, client=client_kind)
+    old = device.tokens.get("refresh_token")
+    if client_kind == "web":
+        old = device.http.get_cookie("clayox_refresh", path="/api/auth").value
+    for _ in range(3):  # and again, and again
+        reply = refresh(app.test_client(), old)
+        assert reply.status_code == 200
+        age_last_refresh(app, user)
+    received = reply.json["data"]
+    assert me(app.test_client(), received) == 200
+    # Now the device has the new token, so the old one can only be a copy.
+    assert refresh(app.test_client(), old).status_code == 401
+    assert me(app.test_client(), received) == 401
+
+
+def test_copied_token_is_noticed_even_if_the_thief_is_first(app, client, user):
+    old = user.tokens["refresh_token"]
+    thief = refresh(client, old).json["data"]
+    assert me(client, thief) == 200
+    age_last_refresh(app, user)
+    assert refresh(client, old).status_code == 401  # the owner's next refresh
+    assert me(client, thief) == 401
+
+
 def test_stolen_refresh_token_ends_the_session(app, client, user):
     old = user.tokens["refresh_token"]
     new = refresh(client, old).json["data"]
+    assert me(client, new) == 200
     age_last_refresh(app, user)
     assert refresh(client, old).status_code == 401
     assert refresh(client, new["refresh_token"]).status_code == 401

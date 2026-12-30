@@ -7,7 +7,8 @@ from app.common.schemas import DONE, Done, data_of, page_of
 from app.core.document_engine import service
 from app.core.document_engine.schemas import (
     AttachmentInput, AttachmentOutput, DocumentDetail, DocumentOutput, DocumentQuery,
-    EventOutput, EventQuery, RevisionDetail, RevisionOutput, RevisionQuery, TimelineEntry,
+    DocumentTypeOutput, EventOutput, EventQuery, RevisionDetail, RevisionOutput,
+    RevisionQuery, TimelineEntry,
 )
 from app.core.tenant_management.context import require_company
 
@@ -21,6 +22,14 @@ blp = Blueprint("documents", __name__, url_prefix="/api/documents",
 @blp.response(200, page_of(DocumentOutput))
 def list_documents(query):
     return service.list_documents(g.tenant, query)
+
+
+@blp.get("/types")
+@require_company
+@blp.response(200, data_of(DocumentTypeOutput, many=True))
+def list_types():
+    """For filters, and for choosing what a workflow is about."""
+    return {"data": service.list_types()}
 
 
 @blp.get("/<uuid:document_id>")

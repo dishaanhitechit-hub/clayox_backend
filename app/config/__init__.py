@@ -1,6 +1,9 @@
 """Settings, read only from environment variables."""
 import os
 
+from redis.backoff import NoBackoff
+from redis.retry import Retry
+
 DEV_SECRET = "development-only-secret"
 
 
@@ -61,6 +64,10 @@ def load_config(env=None) -> dict:
         "RATELIMIT_DEFAULT": env.get("RATELIMIT_DEFAULT", "300 per minute"),
         "RATELIMIT_STORAGE_URI": env.get("RATELIMIT_STORAGE_URI", "memory://"),
         "RATELIMIT_HEADERS_ENABLED": True,
+        # Without Redis the API keeps working. Each server process then counts by
+        # itself, and goes back to Redis when it returns.
+        "RATELIMIT_IN_MEMORY_FALLBACK_ENABLED": True,
+        "RATELIMIT_SWALLOW_ERRORS": True,
         # API documentation
         "API_TITLE": "Clayox ERP API",
         "API_VERSION": "1.0",
@@ -72,6 +79,11 @@ def load_config(env=None) -> dict:
             }},
         },
     }
+    if config["RATELIMIT_STORAGE_URI"].startswith("redis"):
+        # A silent Redis must not hold up requests.
+        config["RATELIMIT_STORAGE_OPTIONS"] = {
+            "socket_connect_timeout": 1, "socket_timeout": 1, "retry": Retry(NoBackoff(), 0),
+        }
     if app_env != "production":
         config |= {
             "OPENAPI_URL_PREFIX": "/api",

@@ -1,4 +1,5 @@
 import json
+import time
 import uuid
 from pathlib import Path
 
@@ -10,11 +11,12 @@ from sqlalchemy.exc import OperationalError
 
 from app import create_app
 from app.common.errors import Conflict, ValidationError
-from app.extensions import db
+from app.extensions import db, limiter
 
 
 class ItemSchema(Schema):
     quantity = fields.Integer(required=True)
+    rows = fields.List(fields.Nested(Schema.from_dict({"n": fields.Integer()})))
 
 
 @pytest.fixture(scope="module")
@@ -103,7 +105,13 @@ def test_wrong_method_keeps_allow_header(client):
 def test_input_errors(sample):
     missing = sample.post("/api/sample/items", json={})
     assert missing.status_code == 422
-    assert missing.json["error"]["fields"]["json"]["quantity"]
+    assert list(missing.json["error"]["fields"]) == ["quantity"]
+    nested = sample.post("/api/sample/items", json={
+        "quantity": "x", "rows": [{"n": 1}, {"n": "x"}]}).json["error"]["fields"]
+    assert nested == {"quantity": ["Not a valid integer."],
+                      "rows.1.n": ["Not a valid integer."]}
+    assert sample.post("/api/sample/items", json=[]).json["error"]["fields"] == {
+        "_schema": ["Invalid input type."]}
     # Unknown fields, such as a status sent by a client, are refused.
     extra = sample.post("/api/sample/items", json={"quantity": 1, "status": "APPROVED"})
     assert extra.status_code == 422
@@ -129,6 +137,8 @@ def test_unexpected_error_does_not_leak_details(sample):
 def test_database_constraint_becomes_conflict(sample):
     response = sample.get("/api/sample/constraint")
     assert response.status_code == 409
+    # Not CONFLICT, which tells the apps to offer a reload.
+    assert response.json["error"]["code"] == "DATA_CONFLICT"
     assert "outbox" not in response.text
 
 
@@ -139,7 +149,23 @@ def test_rate_limit(sample):
     assert limited.status_code == 429
     assert limited.json["error"]["code"] == "TOO_MANY_REQUESTS"
     assert limited.headers["Retry-After"]
+    assert limited.json["error"]["message"] == "Too many attempts. Try again in 1 minute."
     assert sample.get("/api/health").status_code == 200  # health is never limited
+
+
+def test_api_and_limits_survive_without_redis(app, monkeypatch):
+    monkeypatch.setenv("RATELIMIT_STORAGE_URI", "redis://127.0.0.1:1/0")
+    try:
+        without = create_app()
+        client = without.test_client()
+        started = time.monotonic()
+        bad = {"email": "nobody@example.com", "password": "wrong"}
+        statuses = [client.post("/api/auth/login", json=bad).status_code for _ in range(11)]
+        assert statuses == [401] * 10 + [429]
+        assert time.monotonic() - started < 5
+    finally:
+        monkeypatch.undo()
+        limiter.init_app(app)  # the limiter is shared, so point it back
 
 
 def test_contract_file_is_current(client):

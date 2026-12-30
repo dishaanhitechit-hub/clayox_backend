@@ -40,6 +40,9 @@ class NotFound(AppError):
 
 
 class Conflict(AppError):
+    """The plain code CONFLICT only ever means: someone else changed this first.
+    Every other conflict needs its own code."""
+
     status = 409
     code = "CONFLICT"
     message = "This was changed by someone else. Reload and try again."

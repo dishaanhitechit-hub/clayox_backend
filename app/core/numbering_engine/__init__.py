@@ -1,10 +1,10 @@
 """Document numbers such as REQ/KOL01/26-27/0001."""
 import re
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 
 from sqlalchemy.dialects.postgresql import insert
 
+from app.core.tenant_management.context import today_in
 from app.extensions import db
 from app.models.company import Company
 from app.models.number_sequence import NumberSequence
@@ -30,8 +30,7 @@ def financial_year(day: date, start_month: int) -> str:
 def next_number(company: Company, project: Project, prefix: str) -> str:
     """Take the next number. The counter row stays locked until commit, so two
     people never get the same number, and a rollback gives it back."""
-    today = datetime.now(ZoneInfo(company.timezone)).date()
-    year = financial_year(today, company.financial_year_start_month)
+    year = financial_year(today_in(company), company.financial_year_start_month)
     statement = insert(NumberSequence).values(
         company_id=company.id, project_id=project.id, prefix=prefix,
         financial_year=year, last_value=1,

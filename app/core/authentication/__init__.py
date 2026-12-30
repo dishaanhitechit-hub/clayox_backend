@@ -26,6 +26,7 @@ def authenticate() -> None:
     )
     if not sessions.is_valid(session) or not session.user.is_active:
         raise AuthenticationError("Your sign-in has ended.", code="SESSION_ENDED")
+    sessions.confirm(session, claims.get("gen", 0))
     g.session = session
     g.user = session.user
     scope.set_scope(scope.EVERYTHING if g.user.is_super_admin else (), g.user.id)

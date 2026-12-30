@@ -16,7 +16,8 @@ def members(company_id, query: dict):
     statement = (
         select(CompanyMembership).join(CompanyMembership.user)
         .options(contains_eager(CompanyMembership.user),
-                 joinedload(CompanyMembership.reports_to))
+                 joinedload(CompanyMembership.department),
+                 joinedload(CompanyMembership.reports_to).joinedload(CompanyMembership.user))
         .where(CompanyMembership.company_id == company_id)
         .order_by(User.full_name, CompanyMembership.id)
     )

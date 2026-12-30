@@ -1,11 +1,13 @@
 """Which company is this request for, and may the user work in it?"""
 import uuid
 from dataclasses import dataclass
+from datetime import date, datetime
 from functools import wraps
+from zoneinfo import ZoneInfo
 
 from flask import g, request
 from sqlalchemy import select
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import contains_eager, joinedload
 
 from app.common.errors import AppError, PermissionDenied
 from app.core.authentication import authenticate
@@ -62,6 +64,24 @@ def open_tenant(company_id) -> Tenant:
         raise CompanyAccessDenied
     scope.set_scope([company.id], g.user.id)
     return Tenant(company, g.user, membership)
+
+
+def my_tenants() -> dict[uuid.UUID, Tenant]:
+    """Every company the signed-in user works in, for lists such as the approval
+    inbox. After this, the request may read all of them."""
+    memberships = db.session.scalars(
+        select(CompanyMembership).join(CompanyMembership.company)
+        .options(contains_eager(CompanyMembership.company))
+        .where(CompanyMembership.user_id == g.user.id, CompanyMembership.is_active,
+               Company.is_active)
+    ).all()
+    if not g.user.is_super_admin:
+        scope.set_scope([row.company_id for row in memberships], g.user.id)
+    return {row.company_id: Tenant(row.company, g.user, row) for row in memberships}
+
+
+def today_in(company: Company) -> date:
+    return datetime.now(ZoneInfo(company.timezone)).date()
 
 
 def select_tenant() -> Tenant:

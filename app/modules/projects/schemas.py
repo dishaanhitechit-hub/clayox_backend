@@ -1,6 +1,7 @@
 from marshmallow import Schema, ValidationError, fields, validates_schema
 
 from app.common.fields import Code, Text
+from app.common.schemas import PageQuery
 
 
 class ProjectFields(Schema):
@@ -37,6 +38,11 @@ class ProjectOutput(Schema):
     is_active = fields.Boolean()
     created_at = fields.AwareDateTime()
     row_version = fields.Integer()
+
+
+class AvailableMemberQuery(PageQuery):
+    class Meta:
+        exclude = ("is_active",)
 
 
 class MemberInput(Schema):
