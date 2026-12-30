@@ -32,7 +32,7 @@ def create_order(data):
 
 
 @blp.get("/suppliers")
-@require_permission("purchase_orders", "create")
+@require_permission("purchase_orders", "view")
 @blp.arguments(SupplierQuery, location="query")
 @blp.response(200, page_of(SupplierChoice))
 def list_suppliers(query):

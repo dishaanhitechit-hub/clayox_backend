@@ -72,6 +72,12 @@ def allowed_project_ids(tenant: Tenant, module: str, action: str) -> set:
     return {project_id for project_id, keys in _grants(tenant).projects.items() if key in keys}
 
 
+def allows_somewhere(tenant: Tenant, module: str, action: str) -> bool:
+    """In the whole company, or in at least one project."""
+    return allows_company_wide(tenant, module, action) or bool(
+        allowed_project_ids(tenant, module, action))
+
+
 def approves_something(tenant: Tenant) -> bool:
     grants = _grants(tenant)
     return any(key.endswith(".approve")

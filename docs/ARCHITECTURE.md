@@ -1,6 +1,6 @@
 # Clayox ERP: Architecture
 
-Status: **approved on 2026-12-27**, with the default answers in Section 18. Phases 2 to 8 are complete.
+Status: **approved on 2026-12-27**, with the default answers in Section 18. Phases 2 to 10 are complete, except that the iPhone app has not been built or tested yet.
 Scope: multi-company ERP. First domain is Procurement (Requisition → Approval → Purchase Order).
 
 Contents: [1 Decisions](#1-key-decisions) · [2 Directories](#2-three-independent-directories) · [3 Backend modules](#3-backend-module-architecture) · [4 API map](#4-api-ownership-and-endpoints) · [5 ER diagram](#5-database-er-diagram) · [6 Document Engine](#6-document-engine) · [7 Approval Engine](#7-approval-engine) · [8 RBAC](#8-rbac) · [9 Isolation](#9-company-and-project-isolation) · [10 Requisition to PO](#10-requisition-to-po) · [11 Full lifecycle example](#11-full-lifecycle-example) · [12 Adding a module](#12-adding-a-future-module) · [13 Web](#13-web-architecture) · [14 Mobile](#14-mobile-architecture) · [15 Notifications](#15-notifications-and-outbox) · [16 Security](#16-security) · [17 Roadmap](#17-roadmap) · [18 Agreed answers](#18-agreed-answers)

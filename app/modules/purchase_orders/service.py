@@ -10,11 +10,11 @@ from decimal import Decimal
 
 from flask import g
 
-from app.common.errors import Conflict, NotFound, ValidationError
+from app.common.errors import Conflict, NotFound, PermissionDenied, ValidationError
 from app.common.money import LARGEST, percent_of, rounded
 from app.common.records import assign, check_version, paginate
 from app.core.approval_engine import service as approvals
-from app.core.authorization import check_project
+from app.core.authorization import allows_somewhere, check_project
 from app.core.document_engine import service as documents
 from app.core.document_engine.statuses import APPROVED, CANCELLED, REJECTED
 from app.core.idempotency import once
@@ -40,8 +40,11 @@ def list_orders(tenant: Tenant, query: dict) -> dict:
 
 def list_suppliers(tenant: Tenant, query: dict) -> dict:
     """What a buyer needs to choose one. Suppliers belong to the whole company, so
-    there is no project to check: the route has checked the right to order somewhere."""
+    there is no project to check: the right to write orders in any project is enough."""
     g.project_checked = True
+    if not any(allows_somewhere(tenant, "purchase_orders", action)
+               for action in ("create", "edit")):
+        raise PermissionDenied
     return suppliers.list_suppliers(tenant, query | {"is_active": True})
 
 

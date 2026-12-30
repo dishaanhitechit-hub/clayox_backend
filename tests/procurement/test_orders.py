@@ -273,6 +273,9 @@ def test_a_project_buyer_can_choose_a_supplier(site):
     assert set(found[0]) == {"id", "code", "name", "gstin", "state_code", "payment_terms"}
     assert site.buyer.ok("GET", "purchase-orders/suppliers?q=supplier+33") == []
     assert site.engineer("GET", "purchase-orders/suppliers").status_code == 403
+    for right, answer in (("edit", 200), ("submit", 403)):
+        person = site.person(right, ["purchase_orders.view", f"purchase_orders.{right}"])
+        assert person("GET", "purchase-orders/suppliers").status_code == answer
 
 
 def test_company_isolation(site, app, root):
