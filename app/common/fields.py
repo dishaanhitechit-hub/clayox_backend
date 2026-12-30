@@ -36,6 +36,48 @@ class Code(Text):
         return value
 
 
+class Upper(Text):
+    """Official numbers that are written in capitals, such as a GSTIN."""
+
+    def _deserialize(self, value, attr, data, **kwargs):
+        value = super()._deserialize(value, attr, data, **kwargs)
+        return value and value.upper()
+
+
+def _official(pattern: str, name: str, length: int, **kwargs) -> Upper:
+    return Upper(max_length=length, validate=validate.Regexp(
+        pattern + r"\Z", error=f"Not a valid {name}."), **kwargs)
+
+
+def gstin() -> Upper:
+    return _official(r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]", "GSTIN", 15)
+
+
+def pan() -> Upper:
+    return _official(r"[A-Z]{5}[0-9]{4}[A-Z]", "PAN", 10)
+
+
+def ifsc() -> Upper:
+    return _official(r"[A-Z]{4}0[A-Z0-9]{6}", "IFSC", 11, required=True)
+
+
+def _two_decimals(value) -> None:
+    # Not round(): that fails on very large numbers.
+    if value.normalize().as_tuple().exponent < -2:
+        raise ValidationError("Use at most two decimals.")
+
+
+def money(**kwargs) -> fields.Decimal:
+    """Sent as text. More than two decimals are refused, never rounded away."""
+    return fields.Decimal(as_string=True, validate=[
+        validate.Range(0, 10 ** 15), _two_decimals], **kwargs)
+
+
+def percent(**kwargs) -> fields.Decimal:
+    return fields.Decimal(as_string=True, validate=[
+        validate.Range(0, 100), _two_decimals], **kwargs)
+
+
 class Email(fields.Email):
     """Lower-case email, so one person cannot get two accounts."""
 

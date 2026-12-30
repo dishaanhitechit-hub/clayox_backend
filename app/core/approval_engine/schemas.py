@@ -1,18 +1,12 @@
 from marshmallow import Schema, ValidationError, fields, post_dump, validate, validates_schema
 
-from app.common.fields import Text
+from app.common.fields import Text, money
 from app.common.schemas import PageQuery
 from app.core.approval_engine import service
 from app.core.document_engine import registry
 from app.core.document_engine.schemas import DocumentProject, Person
 
 TYPES = ("ROLE_IN_PROJECT", "ROLE_IN_COMPANY", "USER", "DEPARTMENT_HEAD", "REPORTING_MANAGER")
-MAX_AMOUNT = 10 ** 15
-
-
-def _amount(**kwargs) -> fields.Decimal:
-    return fields.Decimal(places=2, as_string=True, validate=validate.Range(0, MAX_AMOUNT),
-                          **kwargs)
 
 
 # ---- workflows
@@ -63,8 +57,8 @@ class LevelInput(Schema):
 class RuleInput(Schema):
     """An amount band: min < amount <= max. No max means no upper limit."""
 
-    min_amount = _amount(required=True)
-    max_amount = _amount(load_default=None, allow_none=True)
+    min_amount = money(required=True)
+    max_amount = money(load_default=None, allow_none=True)
     levels = fields.List(fields.Nested(LevelInput), required=True,
                          validate=validate.Length(1, 10))
 
@@ -153,8 +147,8 @@ class LevelOutput(Schema):
 
 
 class RuleOutput(Schema):
-    min_amount = _amount()
-    max_amount = _amount()
+    min_amount = money()
+    max_amount = money()
     levels = fields.List(fields.Nested(LevelOutput))
 
 
@@ -165,7 +159,7 @@ class WorkflowDetail(WorkflowOutput):
 class PreviewInput(Schema):
     project_id = fields.UUID(required=True)
     department_id = fields.UUID(load_default=None, allow_none=True)
-    amount = _amount(required=True)
+    amount = money(required=True)
     requester_user_id = fields.UUID(load_default=None, allow_none=True)
 
 
@@ -183,8 +177,8 @@ class PreviewLevel(Schema):
 
 
 class PreviewOutput(Schema):
-    min_amount = _amount()
-    max_amount = _amount()
+    min_amount = money()
+    max_amount = money()
     levels = fields.List(fields.Nested(PreviewLevel))
 
 

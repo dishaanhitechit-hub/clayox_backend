@@ -1,6 +1,9 @@
 """Settings, read only from environment variables."""
+import base64
+import hashlib
 import os
 
+from cryptography.fernet import Fernet
 from redis.backoff import NoBackoff
 from redis.retry import Retry
 
@@ -26,6 +29,21 @@ def _integer(env, name: str, default: int) -> int:
         raise ConfigError(f"{name} must be a whole number") from None
 
 
+def _encryption_keys(env) -> list[str]:
+    """The first key writes, all of them read. That allows changing the key."""
+    keys = [key.strip() for key in env.get("ENCRYPTION_KEYS", "").split(",") if key.strip()]
+    try:
+        for key in keys:
+            Fernet(key)
+    except ValueError:
+        raise ConfigError("ENCRYPTION_KEYS is not valid. See .env.example") from None
+    if keys:
+        return keys
+    # Development only: production refuses to start without its own key.
+    secret = (env.get("SECRET_KEY") or DEV_SECRET).encode()
+    return [base64.urlsafe_b64encode(hashlib.sha256(b"fields:" + secret).digest()).decode()]
+
+
 def load_config(env=None) -> dict:
     env = os.environ if env is None else env
     app_env = env.get("APP_ENV", "development")
@@ -41,6 +59,7 @@ def load_config(env=None) -> dict:
         "APP_ENV": app_env,
         "TESTING": app_env == "testing",
         "SECRET_KEY": env.get("SECRET_KEY") or DEV_SECRET,
+        "ENCRYPTION_KEYS": _encryption_keys(env),
         "MAX_CONTENT_LENGTH": _integer(env, "MAX_UPLOAD_MB", 20) * 1024 * 1024,
         "STORAGE_DIR": os.path.abspath(env.get("STORAGE_DIR") or "storage"),
         "TRUSTED_PROXIES": _integer(env, "TRUSTED_PROXIES", 0),
@@ -100,6 +119,8 @@ def _check_production(config: dict, env) -> None:
     problems = []
     if config["SECRET_KEY"] == DEV_SECRET or len(config["SECRET_KEY"]) < 32:
         problems.append("SECRET_KEY must be set to 32 or more random characters")
+    if not env.get("ENCRYPTION_KEYS"):
+        problems.append("ENCRYPTION_KEYS must hold a key for bank details")
     if config["RATELIMIT_STORAGE_URI"].startswith("memory"):
         problems.append("RATELIMIT_STORAGE_URI must point to Redis")
     if not config["FRONTEND_URL"].startswith("https://"):

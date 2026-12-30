@@ -2,18 +2,15 @@ from zoneinfo import available_timezones
 
 from marshmallow import Schema, ValidationError, fields, validate, validates_schema
 
-from app.common.fields import Code, Email, Text, optional_email, phone
+from app.common.fields import Code, Email, Text, gstin, optional_email, pan, phone
 from app.common.schemas import PageQuery
 from app.core import numbering_engine
-
-GSTIN = r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\Z"
-PAN = r"[A-Z]{5}[0-9]{4}[A-Z]\Z"
 
 
 class CompanyFields(Schema):
     name = Text(max_length=200, required=True)
-    gstin = Text(max_length=15, validate=validate.Regexp(GSTIN, error="Not a valid GSTIN."))
-    pan = Text(max_length=10, validate=validate.Regexp(PAN, error="Not a valid PAN."))
+    gstin = gstin()
+    pan = pan()
     address = Text(max_length=1000)
     email = optional_email()
     phone = phone()

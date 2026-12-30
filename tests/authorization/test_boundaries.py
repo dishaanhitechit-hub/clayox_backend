@@ -23,6 +23,9 @@ EVERY_MEMBER = {
     "companies.get_settings", "projects.list_projects", "projects.get_project",
     "departments.list_departments", "departments.get_department",
     "permissions.my_permissions",
+    "cost_centres.list_cost_centres", "cost_centres.get_cost_centre",
+    "products.list_products", "products.get_product", "products.list_categories",
+    "products.list_units",
     # Answers with an empty list, or 404 for documents the user may not view.
     "documents.list_documents", "documents.get_document", "documents.history",
     "documents.events", "documents.revisions", "documents.revision",
