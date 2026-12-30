@@ -8,6 +8,8 @@ import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from flask import g
+
 from app.common.errors import Conflict, NotFound, ValidationError
 from app.common.money import LARGEST, percent_of, rounded
 from app.common.records import assign, check_version, paginate
@@ -34,6 +36,13 @@ AMOUNTS = ("taxable", "cgst", "sgst", "igst", "total")
 
 def list_orders(tenant: Tenant, query: dict) -> dict:
     return paginate(repository.search(tenant, query), query)
+
+
+def list_suppliers(tenant: Tenant, query: dict) -> dict:
+    """What a buyer needs to choose one. Suppliers belong to the whole company, so
+    there is no project to check: the route has checked the right to order somewhere."""
+    g.project_checked = True
+    return suppliers.list_suppliers(tenant, query | {"is_active": True})
 
 
 def get_order(tenant: Tenant, order_id) -> dict:

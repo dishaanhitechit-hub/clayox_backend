@@ -182,6 +182,29 @@ class PreviewOutput(Schema):
     levels = fields.List(fields.Nested(PreviewLevel))
 
 
+# ---- choosing people and roles
+
+class NameQuery(PageQuery):
+    class Meta:
+        exclude = ("is_active",)
+
+
+class CandidateQuery(Schema):
+    q = Text(max_length=100)
+
+
+class Colleague(Schema):
+    id = fields.UUID(attribute="user.id")
+    full_name = fields.String(attribute="user.full_name")
+    job_title = fields.String()
+    department_name = fields.String(attribute="department.name", dump_default=None)
+
+
+class RoleName(Schema):
+    id = fields.UUID()
+    name = fields.String()
+
+
 # ---- tasks
 
 class DecisionInput(Schema):

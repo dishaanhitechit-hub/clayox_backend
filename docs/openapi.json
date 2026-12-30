@@ -826,6 +826,40 @@
         ],
         "additionalProperties": false
       },
+      "Colleague": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "job_title": {
+            "type": "string"
+          },
+          "department_name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ColleagueListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Colleague"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
       "DecisionInput": {
         "type": "object",
         "properties": {
@@ -1221,6 +1255,38 @@
         ],
         "additionalProperties": false
       },
+      "RoleName": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoleNamePageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleName"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
       "WorkflowOutput": {
         "type": "object",
         "properties": {
@@ -1395,14 +1461,14 @@
         "properties": {
           "min_amount": {
             "type": "number",
-            "minimum": "0.00",
-            "maximum": "1000000000000000.00"
+            "minimum": "0",
+            "maximum": "1000000000000000"
           },
           "max_amount": {
             "type": "number",
             "default": null,
-            "minimum": "0.00",
-            "maximum": "1000000000000000.00",
+            "minimum": "0",
+            "maximum": "1000000000000000",
             "nullable": true
           },
           "levels": {
@@ -1542,13 +1608,13 @@
         "properties": {
           "min_amount": {
             "type": "number",
-            "minimum": "0.00",
-            "maximum": "1000000000000000.00"
+            "minimum": "0",
+            "maximum": "1000000000000000"
           },
           "max_amount": {
             "type": "number",
-            "minimum": "0.00",
-            "maximum": "1000000000000000.00"
+            "minimum": "0",
+            "maximum": "1000000000000000"
           },
           "levels": {
             "type": "array",
@@ -1719,8 +1785,8 @@
           },
           "amount": {
             "type": "number",
-            "minimum": "0.00",
-            "maximum": "1000000000000000.00"
+            "minimum": "0",
+            "maximum": "1000000000000000"
           },
           "requester_user_id": {
             "type": "string",
@@ -1792,13 +1858,13 @@
         "properties": {
           "min_amount": {
             "type": "number",
-            "minimum": "0.00",
-            "maximum": "1000000000000000.00"
+            "minimum": "0",
+            "maximum": "1000000000000000"
           },
           "max_amount": {
             "type": "number",
-            "minimum": "0.00",
-            "maximum": "1000000000000000.00"
+            "minimum": "0",
+            "maximum": "1000000000000000"
           },
           "levels": {
             "type": "array",
@@ -1818,6 +1884,25 @@
         },
         "required": [
           "data"
+        ],
+        "additionalProperties": false
+      },
+      "ColleaguePageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Colleague"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ],
         "additionalProperties": false
       },
@@ -3273,6 +3358,1875 @@
           "data"
         ],
         "additionalProperties": false
+      },
+      "CostCentreOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_code": {
+            "type": "string"
+          },
+          "budget": {
+            "type": "number",
+            "description": "Null without the right to view budgets"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CostCentreOutputPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostCentreOutput"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "CostCentreCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "budget": {
+            "type": "number",
+            "default": null,
+            "minimum": "0",
+            "maximum": "1000000000000000",
+            "nullable": true
+          },
+          "code": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "default": null,
+            "description": "Null: every project can use it",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "CostCentreOutputResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CostCentreOutput"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CostCentreUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "budget": {
+            "type": "number",
+            "default": null,
+            "minimum": "0",
+            "maximum": "1000000000000000",
+            "nullable": true
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "ProductOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "specifications": {
+            "type": "string"
+          },
+          "hsn_code": {
+            "type": "string"
+          },
+          "gst_rate": {
+            "type": "number"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductOutputPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductOutput"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "ProductCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "specifications": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "hsn_code": {
+            "type": "string",
+            "default": null,
+            "pattern": "[0-9]{4}([0-9]{2}){0,2}\\Z",
+            "nullable": true
+          },
+          "gst_rate": {
+            "type": "number",
+            "minimum": "0",
+            "maximum": "100",
+            "example": "18.00"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "category_id",
+          "code",
+          "gst_rate",
+          "name",
+          "unit_id"
+        ],
+        "additionalProperties": false
+      },
+      "ProductOutputResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProductOutput"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ProductUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "specifications": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "hsn_code": {
+            "type": "string",
+            "default": null,
+            "pattern": "[0-9]{4}([0-9]{2}){0,2}\\Z",
+            "nullable": true
+          },
+          "gst_rate": {
+            "type": "number",
+            "minimum": "0",
+            "maximum": "100",
+            "example": "18.00"
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category_id",
+          "gst_rate",
+          "name",
+          "row_version",
+          "unit_id"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CategoryOutputPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryOutput"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryOutputResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CategoryOutput"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "is_active",
+          "name",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "UnitOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "row_version": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UnitOutputPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitOutput"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "UnitCreate": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "BAG"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "UnitOutputResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UnitOutput"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "UnitUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "is_active",
+          "name",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "SupplierOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "gstin": {
+            "type": "string"
+          },
+          "pan": {
+            "type": "string"
+          },
+          "state_code": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "contact_person": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "payment_terms": {
+            "type": "string"
+          },
+          "bank_account_masked": {
+            "readOnly": true,
+            "type": "string",
+            "description": "Null when no bank details were saved"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SupplierOutputPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplierOutput"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "SupplierCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "gstin": {
+            "type": "string",
+            "default": null,
+            "pattern": "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\\Z",
+            "nullable": true
+          },
+          "pan": {
+            "type": "string",
+            "default": null,
+            "pattern": "[A-Z]{5}[0-9]{4}[A-Z]\\Z",
+            "nullable": true
+          },
+          "state_code": {
+            "type": "string",
+            "default": null,
+            "pattern": "(0[1-9]|[12][0-9]|3[0-8]|97|99)\\Z",
+            "description": "Taken from the GSTIN when there is one",
+            "example": "19",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "contact_person": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "default": null,
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "default": null,
+            "pattern": "\\+?[0-9][0-9 -]{5,18}\\Z",
+            "nullable": true
+          },
+          "payment_terms": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "SupplierOutputResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupplierOutput"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "SupplierUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "gstin": {
+            "type": "string",
+            "default": null,
+            "pattern": "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\\Z",
+            "nullable": true
+          },
+          "pan": {
+            "type": "string",
+            "default": null,
+            "pattern": "[A-Z]{5}[0-9]{4}[A-Z]\\Z",
+            "nullable": true
+          },
+          "state_code": {
+            "type": "string",
+            "default": null,
+            "pattern": "(0[1-9]|[12][0-9]|3[0-8]|97|99)\\Z",
+            "description": "Taken from the GSTIN when there is one",
+            "example": "19",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "contact_person": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "default": null,
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "default": null,
+            "pattern": "\\+?[0-9][0-9 -]{5,18}\\Z",
+            "nullable": true
+          },
+          "payment_terms": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "BankDetailsOutput": {
+        "type": "object",
+        "properties": {
+          "account_holder": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "ifsc": {
+            "type": "string",
+            "pattern": "[A-Z]{4}0[A-Z0-9]{6}\\Z"
+          },
+          "account_number": {
+            "type": "string",
+            "pattern": "[A-Z0-9]{9,34}\\Z"
+          },
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "account_holder",
+          "account_number",
+          "bank_name",
+          "ifsc"
+        ],
+        "additionalProperties": false
+      },
+      "BankDetailsOutputResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BankDetailsOutput"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "BankDetailsInput": {
+        "type": "object",
+        "properties": {
+          "account_holder": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "ifsc": {
+            "type": "string",
+            "pattern": "[A-Z]{4}0[A-Z0-9]{6}\\Z"
+          },
+          "account_number": {
+            "type": "string",
+            "pattern": "[A-Z0-9]{9,34}\\Z"
+          },
+          "row_version": {
+            "type": "integer",
+            "description": "The supplier's row_version"
+          }
+        },
+        "required": [
+          "account_holder",
+          "account_number",
+          "bank_name",
+          "ifsc",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "CostCentreRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RequisitionOutput": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentOutput"
+          },
+          "requisition_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "required_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "cost_centre": {
+            "anyOf": [
+              {
+                "type": "object",
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/CostCentreRef"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RequisitionOutputPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequisitionOutput"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "RequisitionItemInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "default": null,
+            "description": "Send it back for an existing line, so that changes are tracked",
+            "nullable": true
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "specification": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": "0",
+            "maximum": "1000000000"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "default": null,
+            "description": "Default: the product's unit",
+            "nullable": true
+          },
+          "est_unit_price": {
+            "type": "number",
+            "minimum": "0",
+            "maximum": "1000000000000000"
+          },
+          "tax_rate": {
+            "type": "number",
+            "default": null,
+            "minimum": "0",
+            "maximum": "100",
+            "description": "Default: the product's GST rate",
+            "nullable": true
+          }
+        },
+        "required": [
+          "est_unit_price",
+          "product_id",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "RequisitionCreate": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": "string",
+            "format": "uuid",
+            "default": null,
+            "nullable": true
+          },
+          "cost_centre_id": {
+            "type": "string",
+            "format": "uuid",
+            "default": null,
+            "nullable": true
+          },
+          "required_date": {
+            "type": "string",
+            "format": "date",
+            "default": null,
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "default": "NORMAL",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/RequisitionItemInput"
+            }
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": false
+      },
+      "RequisitionItemOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "line_no": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "specification": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_code": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "est_unit_price": {
+            "type": "number"
+          },
+          "tax_rate": {
+            "type": "number"
+          },
+          "ordered_quantity": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number",
+            "description": "What can still be ordered"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "tax_amount": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RequisitionDetail": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentDetail"
+          },
+          "requisition_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "required_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "cost_centre": {
+            "anyOf": [
+              {
+                "type": "object",
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/CostCentreRef"
+              }
+            ]
+          },
+          "remarks": {
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "tax_amount": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequisitionItemOutput"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RequisitionDetailResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RequisitionDetail"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "RequisitionUpdate": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": "string",
+            "format": "uuid",
+            "default": null,
+            "nullable": true
+          },
+          "cost_centre_id": {
+            "type": "string",
+            "format": "uuid",
+            "default": null,
+            "nullable": true
+          },
+          "required_date": {
+            "type": "string",
+            "format": "date",
+            "default": null,
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "default": "NORMAL",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/RequisitionItemInput"
+            }
+          },
+          "row_version": {
+            "type": "integer",
+            "description": "The row_version of the document"
+          }
+        },
+        "required": [
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "SubmitInput": {
+        "type": "object",
+        "properties": {
+          "row_version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "CancelInput": {
+        "type": "object",
+        "properties": {
+          "row_version": {
+            "type": "integer"
+          },
+          "remarks": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "remarks",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "ConvertibleItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "line_no": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "specification": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_code": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "est_unit_price": {
+            "type": "number"
+          },
+          "tax_rate": {
+            "type": "number"
+          },
+          "ordered_quantity": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number",
+            "description": "What can still be ordered"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConvertibleItemListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConvertibleItem"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "SupplierRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "gstin": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderOutput": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentOutput"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierRef"
+          },
+          "order_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "expected_delivery": {
+            "type": "string",
+            "format": "date"
+          },
+          "issued_revision_no": {
+            "type": "integer",
+            "description": "The revision the supplier has. See /api/documents/{id}/revisions/{no}"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderOutputPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderOutput"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "OrderItemInput": {
+        "type": "object",
+        "properties": {
+          "requisition_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "specification": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": "0",
+            "maximum": "1000000000",
+            "description": "0 is only for taking a line out of an order that was already issued"
+          },
+          "unit_price": {
+            "type": "number",
+            "minimum": "0",
+            "maximum": "1000000000000000"
+          },
+          "discount": {
+            "type": "number",
+            "default": "0",
+            "minimum": "0",
+            "maximum": "1000000000000000",
+            "description": "Amount for the whole line"
+          },
+          "gst_rate": {
+            "type": "number",
+            "default": null,
+            "minimum": "0",
+            "maximum": "100",
+            "description": "Default: the rate on the requisition",
+            "nullable": true
+          }
+        },
+        "required": [
+          "quantity",
+          "requisition_item_id",
+          "unit_price"
+        ],
+        "additionalProperties": false
+      },
+      "OrderCreate": {
+        "type": "object",
+        "properties": {
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "place_of_supply": {
+            "type": "string",
+            "default": null,
+            "pattern": "(0[1-9]|[12][0-9]|3[0-8]|97|99)\\Z",
+            "description": "GST state code. Default: the company's own state",
+            "nullable": true
+          },
+          "payment_terms": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "delivery_terms": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "delivery_address": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "expected_delivery": {
+            "type": "string",
+            "format": "date",
+            "default": null,
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/OrderItemInput"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "supplier_id"
+        ],
+        "additionalProperties": false
+      },
+      "OrderItemOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "line_no": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "specification": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_code": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "requisition_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requisition_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requisition_number": {
+            "type": "string"
+          },
+          "issued_quantity": {
+            "type": "number"
+          },
+          "available_quantity": {
+            "type": "number",
+            "description": "The most this line can be: approved, less what other orders hold"
+          },
+          "unit_price": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "gst_rate": {
+            "type": "number"
+          },
+          "taxable": {
+            "type": "number"
+          },
+          "cgst": {
+            "type": "number"
+          },
+          "sgst": {
+            "type": "number"
+          },
+          "igst": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderDetail": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentDetail"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierRef"
+          },
+          "order_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "expected_delivery": {
+            "type": "string",
+            "format": "date"
+          },
+          "issued_revision_no": {
+            "type": "integer",
+            "description": "The revision the supplier has. See /api/documents/{id}/revisions/{no}"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "supplier_state": {
+            "type": "string"
+          },
+          "place_of_supply": {
+            "type": "string"
+          },
+          "payment_terms": {
+            "type": "string"
+          },
+          "delivery_terms": {
+            "type": "string"
+          },
+          "delivery_address": {
+            "type": "string"
+          },
+          "remarks": {
+            "type": "string"
+          },
+          "taxable": {
+            "type": "number"
+          },
+          "cgst": {
+            "type": "number"
+          },
+          "sgst": {
+            "type": "number"
+          },
+          "igst": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemOutput"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderDetailResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OrderDetail"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "SupplierChoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "gstin": {
+            "type": "string"
+          },
+          "state_code": {
+            "type": "string"
+          },
+          "payment_terms": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SupplierChoicePageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplierChoice"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "OrderUpdate": {
+        "type": "object",
+        "properties": {
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "place_of_supply": {
+            "type": "string",
+            "default": null,
+            "pattern": "(0[1-9]|[12][0-9]|3[0-8]|97|99)\\Z",
+            "description": "GST state code. Default: the company's own state",
+            "nullable": true
+          },
+          "payment_terms": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "delivery_terms": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "delivery_address": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "expected_delivery": {
+            "type": "string",
+            "format": "date",
+            "default": null,
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/OrderItemInput"
+            }
+          },
+          "row_version": {
+            "type": "integer",
+            "description": "The row_version of the document"
+          }
+        },
+        "required": [
+          "items",
+          "row_version",
+          "supplier_id"
+        ],
+        "additionalProperties": false
+      },
+      "ReviseInput": {
+        "type": "object",
+        "properties": {
+          "row_version": {
+            "type": "integer"
+          },
+          "remarks": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "remarks",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "StatusTotal": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DashboardOutput": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "requisitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusTotal"
+            }
+          },
+          "purchase_orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusTotal"
+            }
+          },
+          "requisitions_to_order": {
+            "type": "integer"
+          },
+          "orders_to_issue": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DashboardOutputResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DashboardOutput"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "TracedDocument": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "doc_type": {
+            "type": "string"
+          },
+          "doc_number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/DocumentProject"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TracedOrder": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "description": "Null when the user may not see this order",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TracedDocument"
+              },
+              {
+                "type": "object",
+                "nullable": true
+              }
+            ]
+          },
+          "held_quantity": {
+            "type": "number"
+          },
+          "order_quantity": {
+            "type": "number"
+          },
+          "released": {
+            "type": "boolean",
+            "description": "The order was cancelled or rejected"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TracedItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "unit_code": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "ordered_quantity": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TracedOrder"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "TracedRequisition": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/TracedDocument"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TracedItem"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "TracedRequisitionListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TracedRequisition"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -4056,6 +6010,55 @@
         }
       ]
     },
+    "/api/approvals/tasks/{task_id}/candidates": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColleagueListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "People who can take this task, for delegate and reassign. At most 50.",
+        "tags": [
+          "approvals"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "task_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
     "/api/approvals/tasks/{task_id}/approve": {
       "post": {
         "responses": {
@@ -4433,6 +6436,55 @@
         ]
       }
     },
+    "/api/approvals/instances/{instance_id}/candidates": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColleagueListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "People who can stand in at the blocked level. At most 50.",
+        "tags": [
+          "approvals"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "instance_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
     "/api/approvals/instances/{instance_id}/retry": {
       "post": {
         "responses": {
@@ -4526,6 +6578,66 @@
           }
         }
       ]
+    },
+    "/api/approvals/roles": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleNamePageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Role names, to choose approvers. What a role allows stays with Company Admins.",
+        "tags": [
+          "approvals"
+        ]
+      }
     },
     "/api/approvals/workflows": {
       "get": {
@@ -4884,6 +6996,66 @@
           }
         }
       ]
+    },
+    "/api/approvals/colleagues": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColleaguePageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Names to choose from, for people who approve something or set approvals up.",
+        "tags": [
+          "approvals"
+        ]
+      }
     },
     "/api/approvals/delegations": {
       "get": {
@@ -7042,6 +9214,2098 @@
           "permissions"
         ]
       }
+    },
+    "/api/cost-centres": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "is_active",
+            "schema": {
+              "type": "boolean",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "include_company_wide",
+            "description": "With project_id: also those every project can use",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCentreOutputPageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Members see the ones they can use. For a requisition form, send project_id,\ninclude_company_wide=true and is_active=true.",
+        "tags": [
+          "cost_centres"
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCentreOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostCentreCreate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "cost_centres"
+        ]
+      }
+    },
+    "/api/cost-centres/{cost_centre_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCentreOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "cost_centres"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "cost_centre_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCentreOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostCentreUpdate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "cost_centres"
+        ]
+      }
+    },
+    "/api/cost-centres/{cost_centre_id}/activate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCentreOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "cost_centres"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "cost_centre_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/cost-centres/{cost_centre_id}/deactivate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCentreOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "It can no longer be chosen. Existing documents keep it.",
+        "tags": [
+          "cost_centres"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "cost_centre_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/products": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "is_active",
+            "schema": {
+              "type": "boolean",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "category_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOutputPageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductCreate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/products/{product_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "product_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductUpdate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/products/{product_id}/activate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "product_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/products/{product_id}/deactivate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "It can no longer be chosen. Existing documents keep it.",
+        "tags": [
+          "products"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "product_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/products/categories": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "is_active",
+            "schema": {
+              "type": "boolean",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryOutputPageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryCreate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/products/categories/{category_id}": {
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryUpdate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "category_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/products/units": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "is_active",
+            "schema": {
+              "type": "boolean",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitOutputPageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitCreate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/products/units/{unit_id}": {
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitUpdate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/suppliers": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "is_active",
+            "schema": {
+              "type": "boolean",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOutputPageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "suppliers"
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierCreate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "suppliers"
+        ]
+      }
+    },
+    "/api/suppliers/{supplier_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "suppliers"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "supplier_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierUpdate"
+              }
+            }
+          }
+        },
+        "tags": [
+          "suppliers"
+        ]
+      }
+    },
+    "/api/suppliers/{supplier_id}/activate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "suppliers"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "supplier_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/suppliers/{supplier_id}/deactivate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "It can no longer be chosen. Existing orders keep it.",
+        "tags": [
+          "suppliers"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "supplier_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/suppliers/{supplier_id}/bank-details": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDetailsOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The full account number. Each look is written to the audit log.",
+        "tags": [
+          "suppliers"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "supplier_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankDetailsOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankDetailsInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "suppliers"
+        ]
+      }
+    },
+    "/api/requisitions": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "department_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "cost_centre_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "enum": [
+                "LOW",
+                "NORMAL",
+                "HIGH",
+                "URGENT",
+                null
+              ],
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "mine",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "convertible",
+            "description": "Only those with a quantity that can still be ordered",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequisitionOutputPageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "requisitions"
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequisitionDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequisitionCreate"
+              }
+            }
+          }
+        },
+        "summary": "Saves a draft. Send an Idempotency-Key header, so that a retry creates nothing new.",
+        "tags": [
+          "requisitions"
+        ]
+      }
+    },
+    "/api/requisitions/{requisition_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequisitionDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "requisitions"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "requisition_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequisitionDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequisitionUpdate"
+              }
+            }
+          }
+        },
+        "summary": "The items sent replace the items stored.",
+        "tags": [
+          "requisitions"
+        ]
+      }
+    },
+    "/api/requisitions/{requisition_id}/submit": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequisitionDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "requisitions"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "requisition_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/requisitions/{requisition_id}/resubmit": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequisitionDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitInput"
+              }
+            }
+          }
+        },
+        "summary": "After a return. The same as submit.",
+        "tags": [
+          "requisitions"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "requisition_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/requisitions/{requisition_id}/cancel": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequisitionDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "requisitions"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "requisition_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/requisitions/{requisition_id}/convertible-items": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConvertibleItemListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Lines that can still be ordered, with their balance.",
+        "tags": [
+          "requisitions"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "requisition_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/purchase-orders": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "supplier_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "requisition_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "mine",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOutputPageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "purchase_orders"
+        ]
+      }
+    },
+    "/api/purchase-orders/from-requisition": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCreate"
+              }
+            }
+          }
+        },
+        "summary": "Saves a draft from one or more requisitions of the same project. Send an\nIdempotency-Key header, so that a retry creates nothing new.",
+        "tags": [
+          "purchase_orders"
+        ]
+      }
+    },
+    "/api/purchase-orders/suppliers": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierChoicePageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Active suppliers to choose from. Needs no right to the supplier list itself.",
+        "tags": [
+          "purchase_orders"
+        ]
+      }
+    },
+    "/api/purchase-orders/{order_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "purchase_orders"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "order_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderUpdate"
+              }
+            }
+          }
+        },
+        "summary": "The items sent replace the items stored.",
+        "tags": [
+          "purchase_orders"
+        ]
+      }
+    },
+    "/api/purchase-orders/{order_id}/submit": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "purchase_orders"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "order_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/purchase-orders/{order_id}/resubmit": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitInput"
+              }
+            }
+          }
+        },
+        "summary": "After a return. The same as submit.",
+        "tags": [
+          "purchase_orders"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "order_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/purchase-orders/{order_id}/issue": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "purchase_orders"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "order_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/purchase-orders/{order_id}/revise": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviseInput"
+              }
+            }
+          }
+        },
+        "summary": "Opens an issued order for a change. The issued revision stays valid meanwhile.",
+        "tags": [
+          "purchase_orders"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "order_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/purchase-orders/{order_id}/cancel": {
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetailResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "purchase_orders"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "order_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
+    },
+    "/api/procurement/dashboard": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "project_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "default": null,
+              "nullable": true
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOutputResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Counts and amounts of the documents this user may view.",
+        "tags": [
+          "procurement"
+        ]
+      }
+    },
+    "/api/procurement/traceability/{document_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TracedRequisitionListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Which orders came from a requisition, or which requisitions are behind an order.",
+        "tags": [
+          "procurement"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "document_id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ]
     }
   },
   "info": {
@@ -7088,6 +11352,30 @@
     {
       "name": "permissions",
       "description": "What can be allowed, and what I may do"
+    },
+    {
+      "name": "cost_centres",
+      "description": "CC codes of the selected company and its projects"
+    },
+    {
+      "name": "products",
+      "description": "Products, their categories and units"
+    },
+    {
+      "name": "suppliers",
+      "description": "Suppliers of the selected company"
+    },
+    {
+      "name": "requisitions",
+      "description": "Material requisitions"
+    },
+    {
+      "name": "purchase_orders",
+      "description": "Purchase orders, made from approved requisitions"
+    },
+    {
+      "name": "procurement",
+      "description": "Overview of requisitions and purchase orders"
     }
   ],
   "openapi": "3.0.3"

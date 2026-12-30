@@ -25,5 +25,6 @@ SQL
 umask 077
 sed -e "s|clayox_app:PASSWORD@localhost:5432|clayox_app:$APP_PW@$HOST:$PORT_DB|" \
     -e "s|clayox_owner:PASSWORD@localhost:5432|clayox_owner:$OWNER_PW@$HOST:$PORT_DB|" \
+    -e "s|^ENCRYPTION_KEYS=.*|ENCRYPTION_KEYS=$(openssl rand -base64 32 | tr '+/' '-_')|" \
     -e "s|^SECRET_KEY= .*|SECRET_KEY=$(openssl rand -hex 32)|" .env.example > .env
 echo "Done. Databases clayox_dev and clayox_test are ready, and .env was created."

@@ -13,8 +13,9 @@ from app.models.approval_workflow import (
 from app.models.department import Department
 from app.models.document import Document
 from app.models.membership import CompanyMembership
+from app.models.permission import Permission
 from app.models.project import Project
-from app.models.role import Role, RoleAssignment
+from app.models.role import Role, RoleAssignment, role_permissions
 from app.models.user import User
 
 OPEN_TASK = ("PENDING", "WAITING_REPLY")
@@ -118,6 +119,40 @@ def role_holders(company_id, role_id, project_id) -> list[CompanyMembership]:
                RoleAssignment.project_id.is_not_distinct_from(project_id))
         .order_by(User.full_name, User.id)
     ).all()
+
+
+def _active_members(company_id, q: str | None):
+    statement = (
+        select(CompanyMembership).join(CompanyMembership.user)
+        .options(contains_eager(CompanyMembership.user),
+                 joinedload(CompanyMembership.department))
+        .where(CompanyMembership.company_id == company_id,
+               CompanyMembership.is_active, User.is_active)
+        .order_by(User.full_name, User.id)
+    )
+    return statement.where(User.full_name.icontains(q, autoescape=True)) if q else statement
+
+
+def colleagues(company_id, user_id, q: str | None):
+    return _active_members(company_id, q).where(CompanyMembership.user_id != user_id)
+
+
+def possible_approvers(company_id, module: str, project_id,
+                       q: str | None) -> list[CompanyMembership]:
+    """People with a role that lets them approve here. resolver.may_approve() decides."""
+    return db.session.scalars(_active_members(company_id, q).where(
+        CompanyMembership.id.in_(
+            select(RoleAssignment.membership_id)
+            .join(role_permissions, role_permissions.c.role_id == RoleAssignment.role_id)
+            .join(Permission, Permission.id == role_permissions.c.permission_id)
+            .where(Permission.module == module, Permission.action == "approve",
+                   or_(RoleAssignment.project_id.is_(None),
+                       RoleAssignment.project_id == project_id))))).all()
+
+
+def roles(company_id, q: str | None):
+    statement = select(Role).where(Role.company_id == company_id).order_by(Role.name, Role.id)
+    return statement.where(Role.name.icontains(q, autoescape=True)) if q else statement
 
 
 def department_head(company_id, department_id) -> CompanyMembership | None:
@@ -266,9 +301,12 @@ def inbox(company_ids, user_id):
 
 
 def tasks_of(company_ids, user_id, query: dict):
+    mine = ApprovalTask.assignee_id == user_id
+    if query["document_id"]:  # on a document's page, also questions its writer must answer
+        mine = or_(mine, and_(ApprovalTask.status == "WAITING_REPLY", or_(
+            ApprovalInstance.requester_id == user_id, Document.created_by_id == user_id)))
     statement = _tasks().where(
-        ApprovalTask.company_id.in_(company_ids) if company_ids else false(),
-        ApprovalTask.assignee_id == user_id,
+        ApprovalTask.company_id.in_(company_ids) if company_ids else false(), mine,
     ).order_by(ApprovalTask.assigned_at.desc(), ApprovalTask.id)
     if query["status"]:
         statement = statement.where(ApprovalTask.status == query["status"])

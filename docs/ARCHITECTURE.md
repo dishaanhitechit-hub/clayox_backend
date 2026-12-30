@@ -1,6 +1,6 @@
 # Clayox ERP: Architecture
 
-Status: **approved on 2026-12-27**, with the default answers in Section 18. Phases 2 to 6 are complete.
+Status: **approved on 2026-12-27**, with the default answers in Section 18. Phases 2 to 8 are complete.
 Scope: multi-company ERP. First domain is Procurement (Requisition → Approval → Purchase Order).
 
 Contents: [1 Decisions](#1-key-decisions) · [2 Directories](#2-three-independent-directories) · [3 Backend modules](#3-backend-module-architecture) · [4 API map](#4-api-ownership-and-endpoints) · [5 ER diagram](#5-database-er-diagram) · [6 Document Engine](#6-document-engine) · [7 Approval Engine](#7-approval-engine) · [8 RBAC](#8-rbac) · [9 Isolation](#9-company-and-project-isolation) · [10 Requisition to PO](#10-requisition-to-po) · [11 Full lifecycle example](#11-full-lifecycle-example) · [12 Adding a module](#12-adding-a-future-module) · [13 Web](#13-web-architecture) · [14 Mobile](#14-mobile-architecture) · [15 Notifications](#15-notifications-and-outbox) · [16 Security](#16-security) · [17 Roadmap](#17-roadmap) · [18 Agreed answers](#18-agreed-answers)
@@ -68,7 +68,7 @@ clayox_backend/
 │   │   ├── approval_task.py  approval_history.py  approval_delegation.py*
 │   │   ├── requisition.py  requisition_item.py
 │   │   ├── purchase_order.py  purchase_order_item.py  requisition_allocation.py*
-│   │   ├── supplier.py  product.py  category.py*  unit.py*  cost_centre.py
+│   │   ├── supplier.py  product.py (with categories* and units*)  cost_centre.py
 │   │   └── notification.py  audit_log.py  outbox_event.py*
 │   │       number_sequence.py*  idempotency_key.py*
 │   ├── core/
@@ -201,10 +201,10 @@ Pattern: `/api/<module>/<feature>`. Multi-word names use hyphens.
 | `/api/departments` | departments | `GET, POST /` · `GET, PUT /{id}` |
 | `/api/roles` | roles_permissions | `GET, POST /` · `GET, PUT, DELETE /{id}` · `PUT /{id}/permissions` |
 | `/api/permissions` | roles_permissions | `GET /` · `GET /mine` |
-| `/api/cost-centres`, `/api/products`, `/api/suppliers` | each module | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/activate, deactivate` |
+| `/api/cost-centres`, `/api/products`, `/api/suppliers` | each module | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/activate, deactivate` · suppliers also `GET, PUT /{id}/bank-details` |
 | `/api/products/categories`, `/api/products/units` | products | `GET, POST /` · `PUT /{id}` |
-| `/api/requisitions` | requisitions | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/save, submit, resubmit, cancel` · `GET /{id}/convertible-items` |
-| `/api/purchase-orders` | purchase_orders | `GET, POST /` · `GET, PUT /{id}` · `POST /from-requisition` · `POST /{id}/submit, resubmit, revise, issue, cancel` |
+| `/api/requisitions` | requisitions | `GET, POST /` · `GET, PUT /{id}` · `POST /{id}/submit, resubmit, cancel` · `GET /{id}/convertible-items` |
+| `/api/purchase-orders` | purchase_orders | `GET /, suppliers` (to choose one) · `GET, PUT /{id}` · `POST /from-requisition` · `POST /{id}/submit, resubmit, revise, issue, cancel` |
 | `/api/procurement` | procurement | `GET dashboard, traceability/{document_id}` |
 | `/api/documents` | Document Engine | `GET /, types` · `GET /{id}` · `GET /{id}/history, revisions, revisions/{no}, events` · `GET, POST /{id}/attachments` · `GET, DELETE /{id}/attachments/{attachment_id}` |
 | `/api/approvals` | Approval Engine | see below |
@@ -220,6 +220,9 @@ GET   /api/approvals/history?document_id=
 GET   /api/approvals/tasks              GET /api/approvals/tasks/{id}
 POST  /api/approvals/tasks/{id}/approve | reject | return | clarification
 POST  /api/approvals/tasks/{id}/clarification-reply | delegate | reassign
+GET   /api/approvals/tasks/{id}/candidates        # who can take a task over
+GET   /api/approvals/instances/{id}/candidates    # who can stand in at a blocked level
+GET   /api/approvals/colleagues         GET /api/approvals/roles      # names to choose from
 GET   /api/approvals/workflows          POST /api/approvals/workflows
 GET   /api/approvals/workflows/{id}     PUT  /api/approvals/workflows/{id}
 DELETE /api/approvals/workflows/{id}              # drafts only
@@ -239,9 +242,9 @@ Task routes need no `X-Company-Id`: the company comes from the task, because the
 - Success: `{"data": ..., "meta": {"page", "page_size", "total"}}`. Error: `{"error": {"code", "message", "fields", "correlation_id"}}`.
 - `fields` always has one shape: `{"email": ["..."], "items.0.quantity": ["..."]}`.
 - The code `CONFLICT` only means "someone else changed this first, reload". Every other conflict has its own code.
-- `PUT /{id}` and `POST /{id}/save` run the same service method, so there is one save path.
+- `PUT /{id}` is the only way to save changes.
 - Saves send the `row_version` they loaded. If someone else saved first, the answer is `409`.
-- A double tap runs once. Approval decisions can simply be sent again: the same person's same decision gets the same answer. Submitting twice is stopped by `row_version`. Converting to a PO will accept an `Idempotency-Key` (Phase 8).
+- A double tap runs once. Approval decisions can simply be sent again: the same person's same decision gets the same answer. Submitting twice is stopped by `row_version`. Creating a requisition or a PO accepts an `Idempotency-Key` header: a random text that the app makes and sends again when it retries. It is remembered for 7 days.
 - `status`, `total`, `company_id` and `created_by` in a request body are refused with `422`.
 - Lists are paged and filtered in SQL.
 
@@ -449,12 +452,10 @@ erDiagram
   CATEGORIES ||--o{ PRODUCTS : groups
   UNITS ||--o{ PRODUCTS : measures
   COST_CENTRES ||--o{ REQUISITIONS : charged
-  DEPARTMENTS ||--o{ REQUISITIONS : raises
   REQUISITIONS {
     uuid id PK "also FK to documents"
     date requisition_date
     date required_date
-    uuid department_id FK
     uuid cost_centre_id FK
     string priority
     string purpose
@@ -473,6 +474,8 @@ erDiagram
   PURCHASE_ORDERS {
     uuid id PK "also FK to documents"
     uuid supplier_id FK
+    string supplier_state
+    string place_of_supply
     string payment_terms
     string delivery_terms
     date expected_delivery
@@ -483,8 +486,12 @@ erDiagram
     uuid product_id FK
     decimal quantity
     decimal unit_price
+    decimal issued_quantity
     decimal discount
     decimal gst_rate
+    decimal cgst
+    decimal sgst
+    decimal igst
     decimal total
   }
   REQUISITION_ALLOCATIONS {
@@ -497,6 +504,19 @@ erDiagram
 ```
 
 Support tables: `notifications`, `notification_deliveries`, `outbox_events`, `audit_logs`, `number_sequences`, `idempotency_keys`.
+
+**Master data** (Phase 7). All of it belongs to one company. Codes cannot change, and nothing is deleted, only deactivated.
+
+| Table | Fields | Who can see it |
+|---|---|---|
+| `cost_centres` | code, name, description, project (empty = every project), budget | Members: active ones they can use, without budgets. `view`: everything |
+| `product_categories`, `units` | name; units also a code | Every member |
+| `products` | code, name, category, unit, HSN/SAC, GST %, description, specifications | Every member, because anyone may need to request one |
+| `suppliers` | code, name, GSTIN, PAN, GST state, address, contact, payment terms, bank details | `suppliers.view`. Full bank details only with `suppliers.configure` |
+
+- A CC code can be used only in its own project, or in every project if it has none. Documents check this through `cost_centres.service.require_usable()`.
+- The GST state comes from the GSTIN. The same GSTIN cannot be entered twice in one company.
+- Bank account numbers are encrypted with `ENCRYPTION_KEYS`. Every view and change is in the audit log, with the last 4 digits only.
 
 ### 5.5 Constraints that protect the data
 
@@ -772,10 +792,12 @@ flowchart LR
 
 - `balance = approved quantity − active allocations`. The requisition items are locked during the check, so two buyers cannot both take the last quantity.
 - Quantity is held from the PO **draft**. An abandoned draft must be cancelled to free it.
-- One PO can combine several requisitions of the same project.
+- One PO can combine several requisitions of the same project. Each PO line comes from exactly one requisition line.
 - The PO uses the same Approval Engine with its own workflow, so a higher price than estimated is reviewed there.
-- `revise` on an issued PO moves it to `REVISING` and it needs approval again. The last issued revision stays valid until then. A revised quantity can never exceed the requisition balance.
-- GST is CGST + SGST or IGST, decided from the supplier's state and the place of supply. Rounding is half-up to 2 decimals per line.
+- `revise` on an issued PO moves it to `REVISING` and it needs approval and issuing again. The last issued revision stays valid until then, so the PO holds the larger of the old and new quantity. A revised quantity can never exceed the requisition balance.
+- If a change to an issued PO is rejected, the issued PO still stands and keeps its quantities. It can be opened for another change. Only a rejected **new** PO is final.
+- A line the supplier already has is set to 0, not removed. The supplier of an issued PO cannot change.
+- GST is CGST + SGST or IGST, decided from the supplier's state and the place of supply. The place of supply is the company's own state unless another one is given. Rounding is half-up to 2 decimals per line.
 
 ---
 
@@ -881,7 +903,7 @@ WhatsApp uses Meta's official Cloud API and is off by default. Its webhook check
 | SQL injection | SQLAlchemy bound parameters only. |
 | Unsafe files | Type checked by content, size limit, random stored name, download only through a permission-checked API. |
 | Changed history | Append-only triggers, and the app's database user has no update or delete right on those tables. |
-| Supplier bank details | Encrypted in the database, masked in responses without permission, masked in snapshots. |
+| Supplier bank details | Account number encrypted in the database. Only the last 4 digits are shown without `suppliers.configure`. Each view and change is audited. Masked in snapshots. |
 | Secrets | Environment only. The app refuses to start in production with missing or default secrets. |
 
 `document_events` answers "what happened to this document". `audit_logs` answers "who changed users, roles, workflows or settings, and who logged in".

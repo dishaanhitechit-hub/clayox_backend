@@ -265,6 +265,16 @@ def test_rights(site):
                          ).status_code == 403
 
 
+def test_a_project_buyer_can_choose_a_supplier(site):
+    site.admin.ok("POST", f"suppliers/{site.new_supplier('33')}/deactivate")
+    assert site.buyer("GET", "suppliers").status_code == 403
+    found = site.buyer.ok("GET", "purchase-orders/suppliers?q=supplier+19")
+    assert site.supplier in [row["id"] for row in found]
+    assert set(found[0]) == {"id", "code", "name", "gstin", "state_code", "payment_terms"}
+    assert site.buyer.ok("GET", "purchase-orders/suppliers?q=supplier+33") == []
+    assert site.engineer("GET", "purchase-orders/suppliers").status_code == 403
+
+
 def test_company_isolation(site, app, root):
     order = site.order((site.approved(), "1"))
     stranger = Site(app, root)

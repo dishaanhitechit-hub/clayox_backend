@@ -167,6 +167,41 @@ def test_passing_a_task_to_a_colleague(desk):
     assert approved["on_behalf_of"]["id"] == desk.boss.id
 
 
+def names(caller, path):
+    return [person["full_name"] for person in caller.ok("GET", path)]
+
+
+def test_choosing_a_colleague_without_seeing_all_users(desk, memos, root_here):
+    desk.person("Reader", (["memos.view"], "project", "Reader"))
+    gone = desk.person("Gone", (APPROVER, "project", "Approver"))
+    desk.admin.ok("POST", f"users/{gone.id}/deactivate")
+    memo = desk.submitted()
+    path = f"approvals/tasks/{tasks(desk.boss, memo)[0]['id']}/candidates"
+    assert desk.boss("GET", "users").status_code == 403
+    # Not the writer, the reader, the deactivated person, or the approver themselves.
+    assert names(desk.boss, path) == names(desk.admin, path) == ["Colleague"]
+    assert names(desk.boss, f"{path}?q=zzz") == []
+    assert set(desk.boss.ok("GET", path)[0]) == {"id", "full_name", "job_title",
+                                                 "department_name"}  # no email or phone
+    for caller in (desk.writer, desk.colleague, Firm(memos, root_here).admin):
+        assert caller("GET", path).status_code == 404
+    done(desk.boss, memo, "delegate", user_id=desk.boss.ok("GET", path)[0]["id"])
+    assert names(desk.admin, path) == []  # this task is finished
+
+    assert "Colleague" in names(desk.boss, "approvals/colleagues")
+    assert "Boss" not in names(desk.boss, "approvals/colleagues")
+    assert desk.writer("GET", "approvals/colleagues").status_code == 403  # approves nothing
+
+
+def test_a_document_page_shows_the_question_to_its_writer(desk):
+    memo = desk.submitted()
+    done(desk.boss, memo, "clarification", remarks="Why?")
+    task, = desk.writer.ok("GET", f"approvals/tasks?document_id={memo['id']}")
+    assert task["available_actions"] == ["clarification-reply"]
+    assert desk.colleague.ok("GET", f"approvals/tasks?document_id={memo['id']}") == []
+    assert desk.writer.ok("GET", "approvals/tasks") == []
+
+
 def test_a_level_can_forbid_passing_on(firm):
     one, two = (firm.person(n, (APPROVER, "project", "Approver")) for n in ("One", "Two"))
     firm.workflow(level(user(one), allow_delegation=False))

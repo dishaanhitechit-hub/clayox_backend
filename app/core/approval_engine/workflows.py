@@ -25,6 +25,10 @@ def list_workflows(tenant: Tenant, query: dict) -> dict:
     return paginate(repository.workflows(tenant.company.id, query), query)
 
 
+def list_roles(tenant: Tenant, query: dict) -> dict:
+    return paginate(repository.roles(tenant.company.id, query["q"]), query)
+
+
 def get_workflow(tenant: Tenant, workflow_id, *, lock=False) -> ApprovalWorkflow:
     workflow = repository.workflow(tenant.company.id, workflow_id, lock=lock)
     if workflow is None:

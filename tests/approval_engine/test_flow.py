@@ -267,6 +267,8 @@ def test_approver_lost_midway_never_skips_the_level(two_levels):
         refused = firm.admin("POST", path, {"user_id": person.id, "remarks": "x"})
         assert why in refused.json["error"]["fields"]["user_id"][0]
     stand_in = firm.person("Stan", (APPROVER, "project", "Approver"))
+    people = firm.admin.ok("GET", f"approvals/instances/{instance['id']}/candidates")
+    assert [person["full_name"] for person in people] == ["Paul Manager", "Stan"]
     assert firm.admin("POST", path, {"user_id": stand_in.id}).status_code == 422  # no reason
     fixed = firm.admin.ok("POST", path, {"user_id": stand_in.id, "remarks": "Hana left"})
     assert fixed["status"] == "PENDING" and fixed["problems"] == []

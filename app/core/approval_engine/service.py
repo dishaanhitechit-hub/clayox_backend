@@ -15,7 +15,7 @@ from app.common.errors import Conflict, NotFound, PermissionDenied, ValidationEr
 from app.common.records import check_version, paginate
 from app.core.approval_engine import progress, repository, resolver, workflows
 from app.core.approval_engine.repository import OPEN_TASK
-from app.core.authorization import allows, registry as permissions
+from app.core.authorization import allows, approves_something, registry as permissions
 from app.core.document_engine import registry
 from app.core.document_engine import service as documents
 from app.core.document_engine.statuses import (
@@ -331,6 +331,14 @@ def retry(tenant: Tenant, instance_id, user_id=None, remarks: str | None = None,
     return _get_instance(tenant, instance_id)
 
 
+def instance_candidates(tenant: Tenant, instance_id, q: str | None) -> list[CompanyMembership]:
+    """Who could stand in at the level that is blocked."""
+    instance = _get_instance(tenant, instance_id)
+    if instance.status != "CONFIG_ERROR" or instance.current_level is None:
+        return []
+    return _candidates(instance, instance.current_level, q)
+
+
 def list_instances(tenant: Tenant, query: dict) -> dict:
     return paginate(repository.instances(tenant.company.id, query), query)
 
@@ -358,6 +366,24 @@ def get_task(task_id) -> ApprovalTask:
     if not _may_see(tenant, task.instance, task.instance.document, task):
         raise NotFound
     return task
+
+
+def task_candidates(task_id, q: str | None) -> list[CompanyMembership]:
+    """Who could take over this task: for its approver, or someone who may replace them."""
+    tenant, task = _find_task(task_id)
+    if not (_is_assignee(tenant, task) or allows(tenant, "approvals", "configure", None)):
+        raise NotFound
+    if task.instance.status != "PENDING" or task.status not in OPEN_TASK:
+        return []
+    return _candidates(task.instance, task.level_no, q)
+
+
+def colleagues(tenant: Tenant, query: dict) -> dict:
+    """Names, for arranging cover and for choosing approvers. Not a list of all users
+    for everybody: only for people who approve something or set approvals up."""
+    if not (allows(tenant, "approvals", "configure", None) or approves_something(tenant)):
+        raise PermissionDenied
+    return paginate(repository.colleagues(tenant.company.id, tenant.user.id, query["q"]), query)
 
 
 def history(tenant: Tenant, document_id) -> list[ApprovalInstance]:
@@ -473,6 +499,18 @@ def _may_see(tenant: Tenant, instance: ApprovalInstance, document: Document,
     return (tenant.user.id in {task.assignee_id, task.on_behalf_of_id,
                                *_requesters(instance, document)}
             or allows(tenant, "approvals", "view", None))
+
+
+def _candidates(instance: ApprovalInstance, level_no: int, q) -> list[CompanyMembership]:
+    """The same rules as _new_approver(), which checks the choice again."""
+    document = instance.document
+    taken = _requesters(instance, document) | {
+        row.assignee_id for row in repository.tasks_in([instance.id])
+        if row.level_no == level_no and row.status in (*OPEN_TASK, "APPROVED")}
+    found = repository.possible_approvers(
+        instance.company_id, document.module, document.project_id, q)
+    return [member for member in found if member.user_id not in taken
+            and resolver.may_approve(member, document.module, document.project_id)][:50]
 
 
 def _new_approver(tenant: Tenant, document: Document, instance: ApprovalInstance, user_id,

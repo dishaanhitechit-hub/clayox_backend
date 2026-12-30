@@ -59,11 +59,21 @@ class OrderQuery(PageQuery):
     mine = fields.Boolean(load_default=False)
 
 
+class SupplierQuery(PageQuery):
+    class Meta:
+        exclude = ("is_active",)
+
+
 class SupplierRef(Schema):
     id = fields.UUID()
     code = fields.String()
     name = fields.String()
     gstin = fields.String()
+
+
+class SupplierChoice(SupplierRef):
+    state_code = fields.String()
+    payment_terms = fields.String()
 
 
 class OrderOutput(Schema):

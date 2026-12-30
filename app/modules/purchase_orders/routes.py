@@ -6,7 +6,7 @@ from app.core.authorization import require_permission
 from app.modules.purchase_orders import service
 from app.modules.purchase_orders.schemas import (
     CancelInput, OrderCreate, OrderDetail, OrderOutput, OrderQuery, OrderUpdate, ReviseInput,
-    SubmitInput,
+    SubmitInput, SupplierChoice, SupplierQuery,
 )
 
 blp = Blueprint("purchase_orders", __name__, url_prefix="/api/purchase-orders",
@@ -29,6 +29,15 @@ def create_order(data):
     """Saves a draft from one or more requisitions of the same project. Send an
     Idempotency-Key header, so that a retry creates nothing new."""
     return {"data": service.create_order(g.tenant, data)}
+
+
+@blp.get("/suppliers")
+@require_permission("purchase_orders", "create")
+@blp.arguments(SupplierQuery, location="query")
+@blp.response(200, page_of(SupplierChoice))
+def list_suppliers(query):
+    """Active suppliers to choose from. Needs no right to the supplier list itself."""
+    return service.list_suppliers(g.tenant, query)
 
 
 @blp.get("/<uuid:order_id>")

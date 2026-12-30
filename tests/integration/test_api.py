@@ -165,7 +165,10 @@ def test_api_and_limits_survive_without_redis(app, monkeypatch):
         assert time.monotonic() - started < 5
     finally:
         monkeypatch.undo()
-        limiter.init_app(app)  # the limiter is shared, so point it back
+        # The limiter is shared, so point it back. Otherwise it would leave its
+        # backup counters at some moment during a later test.
+        limiter.init_app(app)
+        limiter._storage_dead = False
 
 
 def test_contract_file_is_current(client):

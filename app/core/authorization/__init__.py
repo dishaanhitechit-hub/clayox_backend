@@ -72,6 +72,12 @@ def allowed_project_ids(tenant: Tenant, module: str, action: str) -> set:
     return {project_id for project_id, keys in _grants(tenant).projects.items() if key in keys}
 
 
+def approves_something(tenant: Tenant) -> bool:
+    grants = _grants(tenant)
+    return any(key.endswith(".approve")
+               for keys in (grants.company, *grants.projects.values()) for key in keys)
+
+
 def check_project(tenant: Tenant, module: str, action: str, project_id) -> None:
     """For one record: the project must come from the stored record.
 

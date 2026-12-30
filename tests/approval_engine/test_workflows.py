@@ -66,6 +66,14 @@ def test_invalid_levels_are_refused(staff, change, field):
     assert f"rules.0.levels.0.{field}" in reply.json["error"]["fields"]
 
 
+@pytest.mark.parametrize("limit", ["1e30", "10.005", "-1", "NaN"])
+def test_wrong_amounts_are_refused(staff, limit):
+    reply = staff.admin("POST", "approvals/workflows", {
+        "name": "x", "doc_type": "MEMO", "rules": [band(0, limit, level(user(staff.a)))]})
+    assert reply.status_code == 422
+    assert "rules.0.max_amount" in reply.json["error"]["fields"]
+
+
 def test_nothing_from_another_company_can_be_used(staff, memos, root_here):
     other = Firm(memos, root_here)
     foreign = other.workflow(level(user(other.writer)))
@@ -198,6 +206,11 @@ def test_workflow_rights_do_not_include_approving(staff):
              {"row_version": row["row_version"]})
     memo = staff.submitted()
     assert memo["status"] == "SUBMITTED" and not tasks(clerk, memo)
+    # They can choose roles and people by name, without the roles and users modules.
+    assert clerk("GET", "roles").status_code == clerk("GET", "users").status_code == 403
+    assert set(clerk.ok("GET", "approvals/roles?q=approver")[0]) == {"id", "name"}
+    assert clerk.ok("GET", "approvals/colleagues?q=wendy")[0]["full_name"] == "Wendy Writer"
+    assert staff.a("GET", "approvals/roles").status_code == 403
 
 
 def test_document_types_are_listed(staff):

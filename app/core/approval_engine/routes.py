@@ -9,9 +9,9 @@ from flask_smorest import Blueprint
 from app.common.schemas import DONE, Done, data_of, page_of
 from app.core.approval_engine import delegations, service, views, workflows
 from app.core.approval_engine.schemas import (
-    CycleOutput, DecisionInput, DecisionWithReason, DelegateInput, DelegationInput,
+    CandidateQuery, Colleague, CycleOutput, DecisionInput, DecisionWithReason, DelegateInput, DelegationInput,
     DelegationOutput, DelegationQuery, HistoryQuery, InboxQuery, InstanceOutput, InstanceQuery,
-    PreviewInput, PreviewOutput, ReassignInput, ReplyInput, RetryInput, RowVersion, TaskOutput,
+    NameQuery, PreviewInput, PreviewOutput, ReassignInput, ReplyInput, RetryInput, RoleName, RowVersion, TaskOutput,
     TaskQuery, WorkflowCreate, WorkflowDetail, WorkflowOutput, WorkflowQuery, WorkflowUpdate,
 )
 from app.core.authentication import require_auth
@@ -47,6 +47,15 @@ def list_tasks(query):
 @blp.response(200, data_of(TaskOutput))
 def get_task(task_id):
     return {"data": service.get_task(task_id)}
+
+
+@blp.get("/tasks/<uuid:task_id>/candidates")
+@require_auth
+@blp.arguments(CandidateQuery, location="query")
+@blp.response(200, data_of(Colleague, many=True))
+def task_candidates(query, task_id):
+    """People who can take this task, for delegate and reassign. At most 50."""
+    return {"data": service.task_candidates(task_id, query["q"])}
 
 
 @blp.post("/tasks/<uuid:task_id>/approve")
@@ -122,6 +131,15 @@ def list_instances(query):
     return page | {"data": views.with_open_tasks(page["data"])}
 
 
+@blp.get("/instances/<uuid:instance_id>/candidates")
+@require_permission("approvals", "configure")
+@blp.arguments(CandidateQuery, location="query")
+@blp.response(200, data_of(Colleague, many=True))
+def instance_candidates(query, instance_id):
+    """People who can stand in at the blocked level. At most 50."""
+    return {"data": service.instance_candidates(g.tenant, instance_id, query["q"])}
+
+
 @blp.post("/instances/<uuid:instance_id>/retry")
 @require_permission("approvals", "configure")
 @blp.arguments(RetryInput)
@@ -142,6 +160,15 @@ def reassign(data, task_id):
 
 
 # ---- workflow setup
+
+@blp.get("/roles")
+@require_permission("approvals", "configure")
+@blp.arguments(NameQuery, location="query")
+@blp.response(200, page_of(RoleName))
+def list_roles(query):
+    """Role names, to choose approvers. What a role allows stays with Company Admins."""
+    return workflows.list_roles(g.tenant, query)
+
 
 @blp.get("/workflows")
 @require_permission("approvals", "view")
@@ -212,6 +239,15 @@ def preview(data, workflow_id):
 
 
 # ---- cover while away
+
+@blp.get("/colleagues")
+@require_company
+@blp.arguments(NameQuery, location="query")
+@blp.response(200, page_of(Colleague))
+def list_colleagues(query):
+    """Names to choose from, for people who approve something or set approvals up."""
+    return service.colleagues(g.tenant, query)
+
 
 @blp.get("/delegations")
 @require_company

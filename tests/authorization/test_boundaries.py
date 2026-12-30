@@ -25,14 +25,14 @@ EVERY_MEMBER = {
     "permissions.my_permissions",
     "cost_centres.list_cost_centres", "cost_centres.get_cost_centre",
     "products.list_products", "products.get_product", "products.list_categories",
-    "products.list_units",
+    "products.list_units", "procurement.dashboard", "procurement.traceability",
     # Answers with an empty list, or 404 for documents the user may not view.
     "documents.list_documents", "documents.get_document", "documents.history",
     "documents.events", "documents.revisions", "documents.revision",
     "documents.attachments", "documents.add_attachment",
     "documents.download_attachment", "documents.remove_attachment", "documents.list_types",
     # Only one's own tasks and delegations; 404 for all others.
-    "approvals.inbox", "approvals.list_tasks", "approvals.get_task", "approvals.approve",
+    "approvals.inbox", "approvals.task_candidates", "approvals.list_tasks", "approvals.get_task", "approvals.approve",
     "approvals.reject", "approvals.return_document", "approvals.ask", "approvals.reply",
     "approvals.delegate", "approvals.history", "approvals.list_delegations",
     "approvals.create_delegation", "approvals.end_delegation",

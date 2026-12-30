@@ -50,7 +50,16 @@ A Company Admin does this once for each document type (`GET /api/documents/types
 
 Approvers need a role with the document's `view` and `approve` permissions. If nobody can
 approve, the document waits and appears in `GET /api/approvals/instances?status=CONFIG_ERROR`.
-Business document types arrive with Phase 8, so the list of types is empty until then.
+
+## Buying
+
+1. `POST /api/requisitions` saves a draft, `POST /api/requisitions/{id}/submit` sends it for approval.
+2. After approval, `POST /api/purchase-orders/from-requisition` orders all or part of it.
+3. The order has its own approval. Then `POST /api/purchase-orders/{id}/issue` fixes what the
+   supplier has.
+
+Before this works, a company needs its GSTIN, products, a CC code, a supplier with a GST state,
+roles with the needed permissions, and an active workflow for each of the two document types.
 
 ## Test
 
@@ -94,6 +103,8 @@ A test fails if the file is out of date.
 - Set `APP_ENV=production`. The app refuses to start with missing or unsafe settings.
 - Run `gunicorn run:app` and, separately, `python worker.py`.
 - Back up `STORAGE_DIR` (attachments) together with the database.
+- Set `ENCRYPTION_KEYS` and keep a copy apart from the database backup. Without it, supplier
+  bank details cannot be read. `.env.example` shows how to make and change a key.
 - Redis is required for rate limits (`RATELIMIT_STORAGE_URI`).
 - Set `TRUSTED_PROXIES` to the number of proxies in front, so client IPs are correct.
 - API documentation is turned off.
