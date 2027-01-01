@@ -1,0 +1,22 @@
+name: Deploy Clayox Backend
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            cd /srv/clayox-backend
+            git pull origin main
+            venv/bin/pip install -r requirements.txt
+            export FLASK_APP=run.py
+            venv/bin/flask db upgrade || { python3 /opt/alerts/migration_alert.py "clayox flask db upgrade failed"; exit 1; }
+            sudo systemctl restart clayox-backend.service
+            sudo systemctl restart clayox-worker.service
